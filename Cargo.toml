@@ -1,0 +1,48 @@
+[package]
+name = "slims"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+publish = false
+
+# Keep `app` as the library name when renaming the package.
+[lib]
+name = "app"
+
+[workspace]
+members = ["crates/*"]
+default-members = [".", "crates/*"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.99"
+publish = false
+
+[workspace.dependencies]
+ladm-domain = { path = "crates/ladm-domain" }
+land-rules = { path = "crates/land-rules" }
+signing = { path = "crates/signing" }
+sync-core = { path = "crates/sync-core" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+
+[dependencies]
+ladm-domain.workspace = true
+land-rules.workspace = true
+signing.workspace = true
+sync-core.workspace = true
+laravel-rust = { version = "0.2", features = ["database-postgres", "redis", "s3", "sqs"] }
+mimalloc = "0.1"
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { version = "1", features = ["fs", "io-util", "macros"] }
+tracing = "0.1"
+
+# Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

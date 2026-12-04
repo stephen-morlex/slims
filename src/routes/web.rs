@@ -1,0 +1,57 @@
+use laravel::auth::{Authenticate, RedirectIfAuthenticated};
+use laravel::http::middleware::PreventRequestForgery;
+use laravel::prelude::*;
+
+use crate::http::handlers::{
+    audit_trails, auth_sessions, conflict_declarations, dashboard, decision_outcomes, devices, documents, login_codes,
+    parcel_locks, role_assignments, rule_sets, users, welcome,
+};
+use crate::http::middleware::track_activity;
+
+pub fn routes(route: &mut Router) {
+    route.get("/", welcome::show);
+
+    route.middleware(RedirectIfAuthenticated).group(|route| {
+        route.get("/login", auth_sessions::create);
+        route.post("/login", auth_sessions::store);
+        route.get("/login/code", login_codes::create);
+        route.post("/login/code", login_codes::store);
+    });
+
+    route.middleware((Authenticate, track_activity)).group(|route| {
+        route.post("/logout", auth_sessions::destroy);
+        route.get("/dashboard", dashboard::show);
+
+        route.get("/users", users::index);
+        route.post("/users/{user}/role-assignments", role_assignments::store);
+        route.delete("/role-assignments/{assignment}", role_assignments::destroy);
+
+        route.post("/cases/{case}/conflict-declarations", conflict_declarations::store);
+
+        route.get("/rule-sets", rule_sets::index);
+        route.post("/rule-sets", rule_sets::store);
+        route.post("/decisions/{decision}/outcome", decision_outcomes::store);
+
+        route.get("/audit/{entity_type}/{entity_id}", audit_trails::show);
+
+        route.get("/devices", devices::index);
+        route.post("/devices", devices::store);
+        route.post("/devices/{device}/revocation", devices::revoke);
+
+        route.get("/parcel-locks", parcel_locks::index);
+        route.post("/parcel-locks", parcel_locks::store);
+        route.delete("/parcel-locks/{lock}", parcel_locks::destroy);
+
+        route.get("/documents/new", documents::create);
+        route
+            .post("/documents", documents::store)
+            .middleware(documents::upload_limit());
+        route.get("/documents/{document}", documents::show);
+        route.get("/documents/{document}/file", documents::download);
+        route.post("/documents/{document}/transcripts", documents::transcribe);
+    });
+
+    route
+        .fallback(async || laravel::abort(404))
+        .without_middleware::<PreventRequestForgery>();
+}

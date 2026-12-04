@@ -1,0 +1,34 @@
+# Rust
+/target
+
+# Node and Vite
+/node_modules
+/.vite
+
+# Vite build output and dev server hot file
+/public/build
+/public/hot
+
+# Vite SSR bundle
+/bootstrap/ssr
+
+# Local environment
+.env
+/.cargo/config.local.toml
+
+# Local environment variants (keep the example)
+.env.*
+!.env.example
+
+# Runtime storage: logs and uploaded documents
+/storage/logs/*
+!/storage/logs/.gitignore
+/storage/app/*
+!/storage/app/.gitignore
+
+# Keys, certificates, courier packages and database dumps
+*.key
+*.pem
+*.courier
+*.dump
+*.sql.gz
