@@ -19,6 +19,50 @@ async fn key(console: &mut Console) -> laravel::Result<()> {
     Ok(())
 }
 
+/// Show this server's tier and what it may do, and fail if its sync settings are wrong (B1.4).
+#[command("sync:check")]
+async fn check(console: &mut Console) -> laravel::Result<()> {
+    let sync = crate::config::sync::sync();
+    let authority = sync.authority();
+    let yes_no = |allowed: bool| if allowed { "yes" } else { "no" };
+
+    console.line(format!(
+        "Tier: {} ({})",
+        sync.tier().map(|tier| tier.label()).unwrap_or("unknown"),
+        sync.office_id
+    ));
+    console.line(format!(
+        "Upstream: {}",
+        sync.upstream()
+            .map(|upstream| upstream.url)
+            .unwrap_or_else(|| "none (top tier)".into())
+    ));
+    console.line(format!("Issues parcel locks: {}", yes_no(authority.issues_locks)));
+    console.line(format!(
+        "Publishes rule sets: {}",
+        yes_no(authority.publishes_rule_sets)
+    ));
+    console.line(format!("Serves relays: {}", yes_no(authority.serves_relays)));
+    console.line(format!(
+        "Serves field devices: {}",
+        yes_no(authority.serves_field_devices)
+    ));
+
+    let problems = sync.problems();
+    if problems.is_empty() {
+        console.info("Sync settings are complete.");
+        return Ok(());
+    }
+    for problem in &problems {
+        console.error(problem.clone());
+    }
+
+    Err(laravel::Error::msg(format!(
+        "{} sync setting problem(s).",
+        problems.len()
+    )))
+}
+
 /// Enroll a device or relay so this tier accepts the bundles it signs.
 #[command("sync:enroll")]
 async fn enroll(

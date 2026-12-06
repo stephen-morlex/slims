@@ -3,11 +3,13 @@ import tailwindcss from '@tailwindcss/vite';
 import { wgslVitePlugin } from '@vgpu/wgsl/loader-vite';
 import react from '@vitejs/plugin-react';
 import laravel from 'laravel-vite-plugin';
+import { fileURLToPath } from 'node:url';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
 export default defineConfig({
     lint: {
-        ignorePatterns: ['public/**', 'bootstrap/ssr/**', 'storage/**', 'target/**'],
+        // shadcn/ui components are vendored as the registry ships them; tsc still type-checks them.
+        ignorePatterns: ['public/**', 'bootstrap/ssr/**', 'storage/**', 'target/**', 'resources/js/components/ui/**'],
         options: { denyWarnings: true, typeAware: true, typeCheck: true },
     },
     fmt: {
@@ -28,6 +30,9 @@ export default defineConfig({
         tailwindcss(),
         wgslVitePlugin(),
     ]),
+    resolve: {
+        alias: { '@': fileURLToPath(new URL('./resources/js', import.meta.url)) },
+    },
     server: {
         host: 'localhost',
         // The app writes to storage/ and Cargo to target/: neither is a change to the frontend.

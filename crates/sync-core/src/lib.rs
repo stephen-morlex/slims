@@ -350,6 +350,7 @@ mod tests {
             boundary_wkt: format!("POLYGON(({n} 0,{n}.001 0,{n}.001 0.001,{n} 0.001,{n} 0))"),
             county: "Terekeka".into(),
             payam: "Gemmaiza".into(),
+            accuracy_m: None,
         })
     }
 

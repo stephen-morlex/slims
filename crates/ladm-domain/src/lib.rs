@@ -40,6 +40,26 @@ impl SurveyMethod {
             Self::Precise => "precise",
         }
     }
+
+    pub fn parse(value: &str) -> Option<Self> {
+        match value {
+            "sketch" => Some(Self::Sketch),
+            "handheld_gps" => Some(Self::HandheldGps),
+            "imagery" => Some(Self::Imagery),
+            "precise" => Some(Self::Precise),
+            _ => None,
+        }
+    }
+
+    /// How trustworthy the method is: a sketch, then GPS or imagery tracing, then a precise survey.
+    /// A boundary is upgraded to an equal or better method, never downgraded (BR-CAD-07).
+    pub fn rank(self) -> u8 {
+        match self {
+            Self::Sketch => 0,
+            Self::HandheldGps | Self::Imagery => 1,
+            Self::Precise => 2,
+        }
+    }
 }
 
 /// A spatial unit as captured in the field, with its boundary as WGS84 well-known text.
@@ -51,6 +71,9 @@ pub struct Parcel {
     pub boundary_wkt: String,
     pub county: String,
     pub payam: String,
+    /// The boundary's horizontal accuracy in metres, when the method reports one (BR-CAD-02).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub accuracy_m: Option<f64>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -136,6 +159,12 @@ pub struct Survey {
     pub survey_method: SurveyMethod,
     pub boundary_wkt: String,
     pub surveyor_ref: String,
+    /// The new boundary's horizontal accuracy in metres.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub accuracy_m: Option<f64>,
+    /// Why the geometry changes, such as "GPS walk replaces sketch" (BR-CAD-07).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub reason: String,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -442,6 +471,7 @@ mod tests {
             boundary_wkt: "POLYGON((0 0,1 0,1 1,0 1,0 0))".into(),
             county: "Juba".into(),
             payam: "Kator".into(),
+            accuracy_m: None,
         });
         let grant = LandEvent::RightGranted(RightGrant {
             rrr_id: "r1".into(),

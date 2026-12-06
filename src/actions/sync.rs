@@ -6,7 +6,7 @@ use sync_core::{Bundle, ChainError, ChainHead, Envelope, Outbox};
 use crate::actions::audit::{self, Change};
 use crate::actions::devices::{self, Device};
 use crate::actions::downstream;
-use crate::actions::parcels::{self, Recorded};
+use crate::actions::parcels::{self, Recorded, Upgraded};
 use crate::actions::rights::{self, Changed, Locks};
 use crate::config::sync::sync;
 use crate::support::actor::Actor;
@@ -340,6 +340,16 @@ async fn apply(envelope: &Envelope, source: Source<'_>) -> laravel::Result<Outco
             )),
             Recorded::Rejected(reason) => Outcome::Rejected(reason.into()),
         },
+        LandEvent::SurveyRecorded(survey) => {
+            match parcels::upgrade_geometry(survey, Some(&envelope.device_id)).await? {
+                Upgraded::Upgraded { conflicts, .. } if !conflicts.is_empty() => Outcome::Conflict(format!(
+                    "the new boundary overlaps {} live parcel(s); a conflict case is open for the county surveyor",
+                    conflicts.len()
+                )),
+                Upgraded::Upgraded { .. } | Upgraded::AlreadyApplied => Outcome::Applied,
+                Upgraded::Rejected(reason) => Outcome::Rejected(reason.into()),
+            }
+        }
         LandEvent::RightGranted(grant) => changed(rights::grant(grant, office_id, locks).await?),
         LandEvent::RightTransferred(transfer) => changed(rights::transfer(transfer, office_id, locks).await?),
         LandEvent::RightCancelled(cancellation) => changed(rights::cancel(cancellation, office_id, locks).await?),
@@ -386,7 +396,7 @@ async fn apply(envelope: &Envelope, source: Source<'_>) -> laravel::Result<Outco
             }
             Outcome::Applied
         }
-        // Applications, surveys, consultations, inspections, permits, disputes and document links
+        // Applications, consultations, inspections, permits, disputes and document links
         // are low-risk (BR-SYN-01): accepted offline into the event log, which their modules project.
         _ => Outcome::Applied,
     };

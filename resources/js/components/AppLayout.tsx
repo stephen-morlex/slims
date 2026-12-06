@@ -1,32 +1,63 @@
-import { Link } from '@inertiajs/react';
-import type { ReactNode } from 'react';
+import { usePage } from '@inertiajs/react';
+import { TriangleAlert } from 'lucide-react';
+import type { CSSProperties, ReactNode } from 'react';
 
-export default function AppLayout({ title, children }: { title: string; children: ReactNode }) {
+import { AppSidebar } from '@/components/dashboard/app-sidebar';
+import { SiteHeader } from '@/components/dashboard/site-header';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
+import { useI18n } from '@/lib/i18n';
+
+type TierSummary = { problems: string[] };
+
+export default function AppLayout({
+    title,
+    children,
+    bare = false,
+}: {
+    title: string;
+    children: ReactNode;
+    /** The dashboard lays out its own full-width sections. */
+    bare?: boolean;
+}) {
+    const { tier } = usePage<{ tier: TierSummary }>().props;
+    const { t, locale } = useI18n();
+
     return (
-        <div className="min-h-screen bg-zinc-50 text-zinc-900">
-            <header className="border-b border-zinc-200 bg-white">
-                <nav className="mx-auto flex max-w-5xl items-center gap-6 px-4 py-3 text-sm">
-                    <Link href="/dashboard" className="font-semibold">
-                        SLIMS
-                    </Link>
-                    <Link href="/parcel-locks">Parcel locks</Link>
-                    <Link href="/documents/new">Add evidence</Link>
-                    <Link href="/rule-sets">Rule sets</Link>
-                    <Link href="/users">Users</Link>
-                    <Link href="/devices">Devices</Link>
-                    <Link href="/logout" method="post" as="button" className="ml-auto text-zinc-500">
-                        Sign out
-                    </Link>
-                </nav>
-            </header>
-            <main className="mx-auto max-w-5xl px-4 py-6">
-                <h1 className="mb-4 text-xl font-semibold">{title}</h1>
-                {children}
-            </main>
-        </div>
+        <SidebarProvider
+            style={
+                {
+                    '--sidebar-width': 'calc(var(--spacing) * 64)',
+                    '--header-height': 'calc(var(--spacing) * 12)',
+                } as CSSProperties
+            }
+        >
+            <AppSidebar variant="inset" side={locale.dir === 'rtl' ? 'right' : 'left'} />
+            <SidebarInset>
+                <SiteHeader title={title} />
+                <div className="@container/main flex flex-1 flex-col gap-4 py-4 md:gap-6 md:py-6">
+                    {tier.problems.length > 0 && (
+                        <div className="px-4 lg:px-6">
+                            <Alert variant="destructive">
+                                <TriangleAlert />
+                                <AlertTitle>{t('tier.problems')}</AlertTitle>
+                                <AlertDescription>
+                                    <ul className="list-disc ps-4">
+                                        {tier.problems.map((problem) => (
+                                            <li key={problem} dir="ltr">
+                                                {problem}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </AlertDescription>
+                            </Alert>
+                        </div>
+                    )}
+                    {bare ? children : <div className="px-4 lg:px-6">{children}</div>}
+                </div>
+            </SidebarInset>
+        </SidebarProvider>
     );
 }
 
-export function FieldError({ message }: { message?: string }) {
-    return message ? <p className="mt-1 text-sm text-red-700">{message}</p> : null;
-}
+export { FieldError } from '@/components/field-error';

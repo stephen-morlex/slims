@@ -32,6 +32,47 @@ pub struct Sync {
     pub upstream_public_key: Option<String>,
 }
 
+/// The three tiers of the store-and-forward chain (B1.4).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Tier {
+    /// A county relay: serves field tablets, asks its state hub for locks.
+    County,
+    /// A state hub: issues parcel locks and serves its county relays.
+    State,
+    /// The national tier: receives from state hubs and publishes national rule sets.
+    National,
+}
+
+impl Tier {
+    pub fn parse(value: &str) -> Option<Self> {
+        match value.trim().to_ascii_lowercase().as_str() {
+            "county" => Some(Self::County),
+            "state" => Some(Self::State),
+            "national" => Some(Self::National),
+            _ => None,
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::County => "County relay",
+            Self::State => "State hub",
+            Self::National => "National",
+        }
+    }
+}
+
+/// What a tier is allowed to do.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Authority {
+    pub issues_locks: bool,
+    pub publishes_rule_sets: bool,
+    pub serves_relays: bool,
+    pub serves_field_devices: bool,
+}
+
 /// One tier above this one, as configured.
 #[derive(Debug, Clone)]
 pub struct Upstream {
@@ -46,9 +87,58 @@ impl Sync {
             .map_err(|error| laravel::Error::msg(format!("SYNC_SIGNING_KEY: {error}")))
     }
 
+    /// This server's tier, or `None` when `SYNC_TIER` names none of them.
+    pub fn tier(&self) -> Option<Tier> {
+        Tier::parse(&self.tier)
+    }
+
     /// Only the state hub issues parcel locks (BR-SYN-02).
     pub fn issues_locks(&self) -> bool {
-        self.tier == "state"
+        self.tier() == Some(Tier::State)
+    }
+
+    /// What this tier may do, from its tier and whether a tier sits above it (B1.4).
+    pub fn authority(&self) -> Authority {
+        let tier = self.tier();
+        let top = self.upstream().is_none();
+
+        Authority {
+            issues_locks: tier == Some(Tier::State),
+            publishes_rule_sets: top,
+            serves_relays: matches!(tier, Some(Tier::State | Tier::National)),
+            serves_field_devices: tier == Some(Tier::County),
+        }
+    }
+
+    /// Everything wrong with this tier's settings; empty when it can run (B1.4).
+    pub fn problems(&self) -> Vec<String> {
+        let mut problems = Vec::new();
+
+        match self.tier() {
+            None => problems.push(format!(
+                "SYNC_TIER is \"{}\"; it must be county, state or national.",
+                self.tier
+            )),
+            Some(Tier::County) if self.upstream().is_none() => problems.push(
+                "A county relay needs its state hub: set SYNC_UPSTREAM_URL, SYNC_UPSTREAM_DEVICE_ID and SYNC_UPSTREAM_PUBLIC_KEY."
+                    .into(),
+            ),
+            Some(Tier::National) if self.upstream().is_some() => {
+                problems.push("The national tier is the top tier: leave SYNC_UPSTREAM_* empty.".into())
+            }
+            _ => {}
+        }
+
+        if let Some(upstream) = self.upstream()
+            && !signing::is_public_key(&upstream.public_key)
+        {
+            problems.push("SYNC_UPSTREAM_PUBLIC_KEY is not a base64 Ed25519 public key.".into());
+        }
+        if self.key().is_err() {
+            problems.push("SYNC_SIGNING_KEY is missing or invalid; generate one with `cargo run -- sync:key`.".into());
+        }
+
+        problems
     }
 
     /// The tier above, when its URL, device ID and key are all set.

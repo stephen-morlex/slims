@@ -1,9 +1,27 @@
 import { useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 
-import { FieldError } from '../../components/AppLayout';
+import { FieldError } from '@/components/field-error';
+import { LanguageSwitcher } from '@/components/language-switcher';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useI18n } from '@/lib/i18n';
+
+export function AuthShell({ children }: { children: React.ReactNode }) {
+    return (
+        <main className="flex min-h-screen flex-col items-center justify-center gap-2 bg-muted/40 px-4">
+            <div className="flex w-full max-w-sm justify-end">
+                <LanguageSwitcher />
+            </div>
+            {children}
+        </main>
+    );
+}
 
 export default function Login() {
+    const { t } = useI18n();
     const { data, setData, post, processing, errors } = useForm({ email: '', password: '' });
 
     function submit(event: FormEvent) {
@@ -12,41 +30,47 @@ export default function Login() {
     }
 
     return (
-        <main className="flex min-h-screen items-center justify-center bg-zinc-50 px-4">
-            <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded border border-zinc-200 bg-white p-6">
-                <h1 className="text-lg font-semibold">Sign in to SLIMS</h1>
-                <label className="block text-sm">
-                    Email
-                    <input
-                        type="email"
-                        value={data.email}
-                        onChange={(event) => setData('email', event.target.value)}
-                        className="mt-1 w-full rounded border border-zinc-300 px-2 py-1.5"
-                        autoComplete="username"
-                        required
-                    />
-                    <FieldError message={errors.email} />
-                </label>
-                <label className="block text-sm">
-                    Password
-                    <input
-                        type="password"
-                        value={data.password}
-                        onChange={(event) => setData('password', event.target.value)}
-                        className="mt-1 w-full rounded border border-zinc-300 px-2 py-1.5"
-                        autoComplete="current-password"
-                        required
-                    />
-                    <FieldError message={errors.password} />
-                </label>
-                <button
-                    type="submit"
-                    disabled={processing}
-                    className="w-full rounded bg-zinc-900 py-2 text-sm text-white"
-                >
-                    Continue
-                </button>
-            </form>
-        </main>
+        <AuthShell>
+            <Card className="w-full max-w-sm">
+                <CardHeader>
+                    <CardTitle>{t('login.title')}</CardTitle>
+                    <CardDescription>{t('login.description')}</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <form onSubmit={submit} className="space-y-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="email">{t('login.email')}</Label>
+                            <Input
+                                id="email"
+                                type="email"
+                                dir="ltr"
+                                value={data.email}
+                                onChange={(event) => setData('email', event.target.value)}
+                                autoComplete="username"
+                                aria-invalid={Boolean(errors.email)}
+                                required
+                            />
+                            <FieldError message={errors.email} />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="password">{t('login.password')}</Label>
+                            <Input
+                                id="password"
+                                type="password"
+                                value={data.password}
+                                onChange={(event) => setData('password', event.target.value)}
+                                autoComplete="current-password"
+                                aria-invalid={Boolean(errors.password)}
+                                required
+                            />
+                            <FieldError message={errors.password} />
+                        </div>
+                        <Button type="submit" disabled={processing} className="w-full">
+                            {t('login.continue')}
+                        </Button>
+                    </form>
+                </CardContent>
+            </Card>
+        </AuthShell>
     );
 }

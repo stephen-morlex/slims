@@ -3,13 +3,14 @@ use laravel::http::middleware::PreventRequestForgery;
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    audit_trails, auth_sessions, conflict_declarations, dashboard, decision_outcomes, devices, documents, login_codes,
-    parcel_locks, role_assignments, rule_sets, users, welcome,
+    audit_trails, auth_sessions, conflict_declarations, dashboard, decision_outcomes, devices, documents, locales,
+    login_codes, parcel_locks, parcels, role_assignments, rule_sets, sync_monitor, users, welcome,
 };
 use crate::http::middleware::track_activity;
 
 pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
+    route.post("/locale", locales::store);
 
     route.middleware(RedirectIfAuthenticated).group(|route| {
         route.get("/login", auth_sessions::create);
@@ -37,10 +38,14 @@ pub fn routes(route: &mut Router) {
         route.get("/devices", devices::index);
         route.post("/devices", devices::store);
         route.post("/devices/{device}/revocation", devices::revoke);
+        route.get("/sync", sync_monitor::show);
 
         route.get("/parcel-locks", parcel_locks::index);
         route.post("/parcel-locks", parcel_locks::store);
         route.delete("/parcel-locks/{lock}", parcel_locks::destroy);
+
+        route.get("/parcels/{parcel}", parcels::show);
+        route.post("/parcels/{parcel}/surveys", parcels::survey);
 
         route.get("/documents/new", documents::create);
         route

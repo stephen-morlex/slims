@@ -28,6 +28,7 @@ pub fn parcel(boundary_wkt: String) -> Parcel {
         boundary_wkt,
         county: "Terekeka".into(),
         payam: "Gemmaiza".into(),
+        accuracy_m: Some(5.0),
     }
 }
 

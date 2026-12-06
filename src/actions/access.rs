@@ -52,6 +52,13 @@ pub const EVIDENCE_ROLES: [&str; 11] = ["TA", "PLC", "CLA", "SUR", "INS", "REG",
 /// Officers who take rights-changing decisions and so request parcel locks (B2.12).
 pub const LOCK_ROLES: [&str; 3] = ["CLA", "REG", "SMA"];
 
+/// Officers who survey boundaries and so may upgrade a parcel's geometry (B3.3, US-SUR-02).
+pub const SURVEY_ROLES: [&str; 1] = ["SUR"];
+
+pub async fn surveys(user: &User) -> laravel::Result<bool> {
+    holds(user.id, &SURVEY_ROLES, None).await
+}
+
 pub async fn handles_evidence(user: &User) -> laravel::Result<bool> {
     holds(user.id, &EVIDENCE_ROLES, None).await
 }

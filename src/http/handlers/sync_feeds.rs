@@ -26,6 +26,12 @@ pub async fn log(Query(query): Query<After>, request: Request) -> laravel::Resul
     else {
         return Err(laravel::abort(401));
     };
+    if !crate::config::sync::sync().authority().serves_relays {
+        return Ok(
+            Json(serde_json::json!({ "message": "Only a state hub or the national tier serves relays." }))
+                .with_status(StatusCode::MISDIRECTED_REQUEST),
+        );
+    }
 
     Ok(Json(sync::log(&relay.office_id, query.after).await?).into_response())
 }

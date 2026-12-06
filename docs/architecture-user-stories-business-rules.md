@@ -4,7 +4,7 @@ Dec 4, 2026 · @Morlex
 
 ## How to read this
 
-SLIMS is built in 13 phases (0 to 12) and 121 backlog items, from foundation to national go-live; the spike has finished 12 of them and started 9 more. Everything here traces back to the [Delivery Plan](https://claude.ai/artifact/7AArmSW5irakPRQJM36Doj) and the [Land Act, 2009](https://faolex.fao.org/docs/pdf/ssd181072.pdf).
+SLIMS is built in 13 phases (0 to 12) and 121 backlog items, from foundation to national go-live; the spike has finished 27 of them and started 8 more. Everything here traces back to the [Delivery Plan](https://claude.ai/artifact/7AArmSW5irakPRQJM36Doj) and the [Land Act, 2009](https://faolex.fao.org/docs/pdf/ssd181072.pdf).
 
 - **Architecture** says how the system is cut into contexts, crates, tiers and data stores.
 - **Build backlog** is the ordered to-do list. Each item has an ID (for example `B3.4`), what it depends on, and a status.
@@ -113,15 +113,15 @@ Gate: one deployable binary per tier, CI green, users can sign in with a jurisdi
 | B1.1 | Cargo workspace with framework-free shared crates (ladm-domain, land-rules, signing, sync-core) |  | Done (spike) |
 | B1.2 | CI on a PostGIS service container running cargo test |  | Done (spike) |
 | B1.3 | PostGIS in its own schema with a thin raw-SQL spatial module |  | Done (spike) |
-| B1.4 | Tier mode config (county, state, national) selecting routes, jobs and authority |  | Partial |
-| B1.5 | Authentication, sessions, password and OTP login; dormant accounts disabled after 60 days |  | To do |
-| B1.6 | Roles, jurisdictions and policies (role x geography); seed the 15 roles in this doc | B1.5 | To do |
-| B1.7 | Two-person rule and self-approval block on every decision | B1.6 | To do |
-| B1.8 | Conflict-of-interest declaration captured before an officer decides a case | B1.6 | To do |
-| B1.9 | Append-only audit log of every request that changes data, signed and replicated | B1.5 | To do |
-| B1.10 | Versioned rule sets (rule\_sets, rule\_parameters) replacing env-based thresholds |  | Partial |
-| B1.11 | Document store on MinIO with SHA-256 hashing and audio support |  | To do |
-| B1.12 | App shell: Inertia layout, shadcn/ui, English and Arabic, low-bandwidth asset budget |  | To do |
+| B1.4 | Tier mode config (county, state, national) selecting routes, jobs and authority |  | Done |
+| B1.5 | Authentication, sessions, password and OTP login; dormant accounts disabled after 60 days |  | Done |
+| B1.6 | Roles, jurisdictions and policies (role x geography); seed the 15 roles in this doc | B1.5 | Done |
+| B1.7 | Two-person rule and self-approval block on every decision | B1.6 | Done |
+| B1.8 | Conflict-of-interest declaration captured before an officer decides a case | B1.6 | Done |
+| B1.9 | Append-only audit log of every request that changes data, signed and replicated | B1.5 | Done |
+| B1.10 | Versioned rule sets (rule\_sets, rule\_parameters) replacing env-based thresholds |  | Done |
+| B1.11 | Document store on MinIO with SHA-256 hashing and audio support |  | Done |
+| B1.12 | App shell: Inertia layout, shadcn/ui, English and Arabic, low-bandwidth asset budget |  | Partial (shell, sign-in and sync monitor on shadcn/ui in English and Arabic; older pages still to move) |
 
 ### Phase 2: Sync and offline core
 
@@ -135,14 +135,14 @@ Gate: a county relay and two devices converge over a deliberately bad link and a
 | B2.4 | Relay outbox, pending bundle and forward marking |  | Done (spike) |
 | B2.5 | Parcel locks: acquire, release, expiry and takeover, one active lock per parcel |  | Done (spike) |
 | B2.6 | Rights-changing events applied only under the office's lock, lock consumed on use |  | Done (spike) |
-| B2.7 | Device revocation, key rotation and refusal of bundles signed after revocation | B2.2 | Partial |
-| B2.8 | Relay-to-state and state-to-national forwarding jobs on the scheduler | B2.4 | To do |
-| B2.9 | Downstream sync: state pushes locks, rule sets, reference layers and decisions to relays and devices | B2.8 | To do |
-| B2.10 | Encrypted USB courier export and import | B2.3 | To do |
-| B2.11 | Replay: rebuild a relay or hub from the upstream event log | B2.8 | To do |
-| B2.12 | Lock request and release from the field and relay UI, with case reference and expiry warnings | B2.5 | To do |
-| B2.13 | Event types for every module (extend LandEvent beyond ParcelRecorded and RightGranted) |  | Partial |
-| B2.14 | Sync monitoring dashboard: chain heads, lag per device, conflicts, rejected events | B2.8 | To do |
+| B2.7 | Device revocation, key rotation and refusal of bundles signed after revocation | B2.2 | Done |
+| B2.8 | Relay-to-state and state-to-national forwarding jobs on the scheduler | B2.4 | Done |
+| B2.9 | Downstream sync: state pushes locks, rule sets, reference layers and decisions to relays and devices | B2.8 | Partial (reference layers not yet pushed) |
+| B2.10 | Encrypted USB courier export and import | B2.3 | Done |
+| B2.11 | Replay: rebuild a relay or hub from the upstream event log | B2.8 | Done |
+| B2.12 | Lock request and release from the field and relay UI, with case reference and expiry warnings | B2.5 | Partial (relay UI done; field app in B7) |
+| B2.13 | Event types for every module (extend LandEvent beyond ParcelRecorded and RightGranted) |  | Done |
+| B2.14 | Sync monitoring dashboard: chain heads, lag per device, conflicts, rejected events | B2.8 | Done |
 
 ### Phase 3: Cadastre and GIS
 
@@ -152,7 +152,7 @@ Gate: pilot parcels load from the field, overlaps open conflict cases, protected
 | --- | --- | --- | --- |
 | B3.1 | Parcels table with land class, survey method, area, admin units and validity check |  | Done (spike) |
 | B3.2 | Overlap detection with tolerance opening spatial conflict cases |  | Done (spike) |
-| B3.3 | Parcel versions: geometry upgrade (sketch to GPS to precise) with accuracy and reason | B3.1 | To do |
+| B3.3 | Parcel versions: geometry upgrade (sketch to GPS to precise) with accuracy and reason | B3.1 | Done |
 | B3.4 | Admin unit boundaries (state, county, payam, boma) and automatic assignment from geometry |  | To do |
 | B3.5 | Spatial conflict case workflow for the county surveyor: resolve, adjust, escalate to dispute | B3.2, B5.1 | Partial |
 | B3.6 | Zoning layers and land-use plans with effective dates |  | To do |
@@ -610,7 +610,7 @@ Controls that apply to every role: two-person rule on every rights-changing deci
 | BR-CAD-04 | A parcel in conflict cannot take any rights-changing transaction until the conflict is resolved. | s.53 | Design | To do |
 | BR-CAD-05 | An application overlapping a stock route, grazing area or water point is blocked or escalated to the PLC. | s.66 to s.68 | Law | To do |
 | BR-CAD-06 | Subterranean resources are never part of a parcel's rights. | s.6, s.60 | Law | To do |
-| BR-CAD-07 | Geometry changes create a new parcel version with reason, method and accuracy; old versions stay. | s.57 | Design | To do |
+| BR-CAD-07 | Geometry changes create a new parcel version with reason, method and accuracy; old versions stay. | s.57 | Design | Done |
 | BR-CAD-08 | Child parcels of a subdivision cover the parent within the tolerance; the parent folio closes and child folios carry its encumbrances. | s.55 | Design | To do |
 | BR-CAD-09 | Areas are stored in m2 and shown in feddans (1 feddan = 4,200.83 m2). | s.15 | Design | Done (spike) |
 
@@ -767,7 +767,7 @@ Controls that apply to every role: two-person rule on every rights-changing deci
 | BR-SYN-06 | A tampered or wrongly signed envelope is refused. | s.57 | Design | Done (spike) |
 | BR-SYN-07 | Bundles from unenrolled devices are refused. | none | Design | Done (spike) |
 | BR-SYN-08 | A spatial conflict found at sync opens a conflict case and never overwrites. | s.53 | Design | Done (spike) |
-| BR-SYN-09 | Events signed by a revoked device after its revocation time are refused. | none | Design | Partial |
+| BR-SYN-09 | Events signed by a revoked device after its revocation time are refused. | none | Design | Done |
 
 ## Open questions
 
