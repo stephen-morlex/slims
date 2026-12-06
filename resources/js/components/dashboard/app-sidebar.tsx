@@ -1,4 +1,4 @@
-import { Link } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import {
     IconActivity,
     IconDashboard,
@@ -24,22 +24,29 @@ import {
 } from '@/components/ui/sidebar';
 import { useI18n } from '@/lib/i18n';
 
-export type NavItem = { href: string; key: string; icon: Icon };
+export type Permission = 'administer' | 'handleEvidence' | 'requestLocks';
+
+export type Permissions = Record<Permission, boolean>;
+
+export type NavItem = { href: string; key: string; icon: Icon; needs?: Permission };
 
 const REGISTER: NavItem[] = [
     { href: '/dashboard', key: 'nav.dashboard', icon: IconDashboard },
-    { href: '/parcel-locks', key: 'nav.parcel_locks', icon: IconLock },
+    { href: '/parcel-locks', key: 'nav.parcel_locks', icon: IconLock, needs: 'requestLocks' },
     { href: '/rule-sets', key: 'nav.rule_sets', icon: IconGavel },
 ];
 
 const ADMINISTRATION: NavItem[] = [
-    { href: '/users', key: 'nav.users', icon: IconUsers },
-    { href: '/devices', key: 'nav.devices', icon: IconDeviceTablet },
-    { href: '/sync', key: 'nav.sync', icon: IconActivity },
+    { href: '/users', key: 'nav.users', icon: IconUsers, needs: 'administer' },
+    { href: '/devices', key: 'nav.devices', icon: IconDeviceTablet, needs: 'administer' },
+    { href: '/sync', key: 'nav.sync', icon: IconActivity, needs: 'administer' },
 ];
 
 export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
     const { t } = useI18n();
+    const { can } = usePage<{ can: Permissions | null }>().props;
+    const allowed = (items: NavItem[]) => items.filter((item) => !item.needs || can?.[item.needs]);
+    const administration = allowed(ADMINISTRATION);
 
     return (
         <Sidebar collapsible="offcanvas" {...props}>
@@ -57,8 +64,10 @@ export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
                 </SidebarMenu>
             </SidebarHeader>
             <SidebarContent>
-                <NavMain label={t('nav.work')} items={REGISTER} quickCreate />
-                <NavMain label={t('nav.admin')} items={ADMINISTRATION} className="mt-auto" />
+                <NavMain label={t('nav.work')} items={allowed(REGISTER)} quickCreate={can?.handleEvidence ?? false} />
+                {administration.length > 0 && (
+                    <NavMain label={t('nav.admin')} items={administration} className="mt-auto" />
+                )}
             </SidebarContent>
             <SidebarFooter>
                 <NavUser />

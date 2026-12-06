@@ -100,3 +100,37 @@ fn every_arabic_string_has_an_english_original() {
     assert!(missing.is_empty(), "untranslated: {missing:?}");
     assert!(stray.is_empty(), "not in English: {stray:?}");
 }
+
+#[laravel::test]
+async fn administrators_are_offered_the_administration_pages(app: Application) -> laravel::Result<()> {
+    let admin = officer("ADM", None).await?;
+
+    app.get("/dashboard")
+        .acting_as(&admin)
+        .await
+        .assert_inertia()
+        .equals("can.administer", true)
+        .equals("can.handleEvidence", false)
+        .equals("can.requestLocks", false);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn officers_are_not_offered_or_shown_the_administration_pages(app: Application) -> laravel::Result<()> {
+    let surveyor = officer("SUR", None).await?;
+
+    app.get("/dashboard")
+        .acting_as(&surveyor)
+        .await
+        .assert_inertia()
+        .equals("can.administer", false)
+        .equals("can.handleEvidence", true)
+        .equals("can.requestLocks", false);
+
+    for page in ["/users", "/devices", "/sync", "/parcel-locks"] {
+        app.get(page).acting_as(&surveyor).await.assert_forbidden();
+    }
+
+    Ok(())
+}

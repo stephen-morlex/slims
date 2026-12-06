@@ -20,7 +20,7 @@ export function AuthShell({ children }: { children: React.ReactNode }) {
     );
 }
 
-export default function Login() {
+export default function Login({ smsCode }: { smsCode: boolean }) {
     const { t } = useI18n();
     const { data, setData, post, processing, errors } = useForm({ email: '', password: '' });
 
@@ -34,7 +34,9 @@ export default function Login() {
             <Card className="w-full max-w-sm">
                 <CardHeader>
                     <CardTitle>{t('login.title')}</CardTitle>
-                    <CardDescription>{t('login.description')}</CardDescription>
+                    <CardDescription>
+                        {t(smsCode ? 'login.description' : 'login.description_password_only')}
+                    </CardDescription>
                 </CardHeader>
                 <CardContent>
                     <form onSubmit={submit} className="space-y-4">

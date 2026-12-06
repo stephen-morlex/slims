@@ -3,12 +3,9 @@ use laravel::inertia::{self, props};
 use laravel::prelude::*;
 use laravel::validation::{ValidRequest, invalid};
 
-use crate::actions::accounts;
-use crate::actions::audit::{self, Change};
 use crate::actions::login_codes::{self, Checked};
-use crate::http::handlers::{auth_sessions, dashboard};
+use crate::http::handlers::auth_sessions;
 use crate::models::User;
-use crate::support::actor::Actor;
 
 #[laravel::input]
 #[validate(anyone)]
@@ -47,21 +44,5 @@ pub async fn store(auth: Auth<User>, session: Session, input: ValidRequest<Login
     }
 
     session.forget("login.user_id");
-    auth.login(&user).await?;
-    accounts::touch(&user).await?;
-
-    audit::record(
-        &Actor::user(&user, Some(input.request().ip().to_string())),
-        Change {
-            entity_type: "user",
-            entity_id: &user.id.to_string(),
-            action: "signed_in",
-            before: None,
-            after: None,
-            reason: None,
-        },
-    )
-    .await?;
-
-    Ok(Redirect::intended(dashboard::show, ()))
+    auth_sessions::sign_in(&auth, &user, input.request().ip().to_string()).await
 }

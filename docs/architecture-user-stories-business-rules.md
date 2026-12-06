@@ -114,7 +114,7 @@ Gate: one deployable binary per tier, CI green, users can sign in with a jurisdi
 | B1.2 | CI on a PostGIS service container running cargo test |  | Done (spike) |
 | B1.3 | PostGIS in its own schema with a thin raw-SQL spatial module |  | Done (spike) |
 | B1.4 | Tier mode config (county, state, national) selecting routes, jobs and authority |  | Done |
-| B1.5 | Authentication, sessions, password and OTP login; dormant accounts disabled after 60 days |  | Done |
+| B1.5 | Authentication, sessions, password and OTP login; dormant accounts disabled after 60 days. The SMS code step is switchable with `LOGIN_SMS_CODE` and is currently off, so a correct email and password signs straight in (rate limit and audit entry unchanged) |  | Done (SMS step off until delivery is in place) |
 | B1.6 | Roles, jurisdictions and policies (role x geography); seed the 15 roles in this doc | B1.5 | Done |
 | B1.7 | Two-person rule and self-approval block on every decision | B1.6 | Done |
 | B1.8 | Conflict-of-interest declaration captured before an officer decides a case | B1.6 | Done |

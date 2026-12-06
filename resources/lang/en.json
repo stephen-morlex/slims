@@ -32,6 +32,7 @@
     "login": {
         "title": "Sign in to SLIMS",
         "description": "Use your work email and password. We then send a code to your phone.",
+        "description_password_only": "Use your work email and password.",
         "email": "Email",
         "password": "Password",
         "continue": "Continue"
