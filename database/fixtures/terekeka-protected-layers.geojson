@@ -1,0 +1,54 @@
+{
+    "type": "FeatureCollection",
+    "features": [
+        {
+            "type": "Feature",
+            "properties": {
+                "code": "sr-gemmaiza-north",
+                "kind": "stock_route",
+                "name_en": "Gemmaiza north stock route",
+                "name_ar": "مسار ماشية جميزة الشمالي",
+                "buffer_m": 15
+            },
+            "geometry": {
+                "type": "LineString",
+                "coordinates": [
+                    [31.58045, 4.84],
+                    [31.58045, 4.86]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "code": "wp-gemmaiza-borehole",
+                "kind": "water_point",
+                "name_en": "Gemmaiza borehole",
+                "name_ar": "بئر جميزة",
+                "buffer_m": 50
+            },
+            "geometry": { "type": "Point", "coordinates": [31.59, 4.855] }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "code": "shrine-gemmaiza-grove",
+                "kind": "shrine",
+                "name_en": "Gemmaiza rain shrine grove",
+                "name_ar": "بستان ضريح المطر في جميزة"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [31.5827, 4.8502],
+                        [31.5833, 4.8502],
+                        [31.5833, 4.8507],
+                        [31.5827, 4.8507],
+                        [31.5827, 4.8502]
+                    ]
+                ]
+            }
+        }
+    ]
+}

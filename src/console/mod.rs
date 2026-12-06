@@ -1,6 +1,7 @@
 mod accounts;
 mod documents;
 mod inspire;
+mod protected_layers;
 mod sync;
 
 use laravel::schedule::{self, Schedule};

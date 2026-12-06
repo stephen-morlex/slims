@@ -338,6 +338,10 @@ async fn apply(envelope: &Envelope, source: Source<'_>) -> laravel::Result<Outco
                 "overlaps {} live parcel(s); a conflict case is open for the county surveyor",
                 overlaps.len()
             )),
+            Recorded::Escalated(layers) => Outcome::Conflict(format!(
+                "takes in {} protected layer(s); a case is open for the Payam Land Council",
+                layers.len()
+            )),
             Recorded::Rejected(reason) => Outcome::Rejected(reason.into()),
         },
         LandEvent::SurveyRecorded(survey) => {

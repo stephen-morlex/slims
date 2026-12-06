@@ -6,6 +6,7 @@ import {
     IconGavel,
     IconInnerShadowTop,
     IconLock,
+    IconShieldCheck,
     IconUsers,
     type Icon,
 } from '@tabler/icons-react';
@@ -40,6 +41,7 @@ const ADMINISTRATION: NavItem[] = [
     { href: '/users', key: 'nav.users', icon: IconUsers, needs: 'administer' },
     { href: '/devices', key: 'nav.devices', icon: IconDeviceTablet, needs: 'administer' },
     { href: '/sync', key: 'nav.sync', icon: IconActivity, needs: 'administer' },
+    { href: '/protected-layers', key: 'nav.protected_layers', icon: IconShieldCheck, needs: 'administer' },
 ];
 
 export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {

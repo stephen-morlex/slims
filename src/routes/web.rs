@@ -4,7 +4,7 @@ use laravel::prelude::*;
 
 use crate::http::handlers::{
     audit_trails, auth_sessions, conflict_declarations, dashboard, decision_outcomes, devices, documents, locales,
-    login_codes, parcel_locks, parcels, role_assignments, rule_sets, sync_monitor, users, welcome,
+    login_codes, parcel_locks, parcels, protected_layers, role_assignments, rule_sets, sync_monitor, users, welcome,
 };
 use crate::http::middleware::track_activity;
 
@@ -39,6 +39,7 @@ pub fn routes(route: &mut Router) {
         route.post("/devices", devices::store);
         route.post("/devices/{device}/revocation", devices::revoke);
         route.get("/sync", sync_monitor::show);
+        route.get("/protected-layers", protected_layers::index);
 
         route.get("/parcel-locks", parcel_locks::index);
         route.post("/parcel-locks", parcel_locks::store);

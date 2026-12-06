@@ -9,6 +9,7 @@ pub mod locales;
 pub mod login_codes;
 pub mod parcel_locks;
 pub mod parcels;
+pub mod protected_layers;
 pub mod role_assignments;
 pub mod rule_sets;
 pub mod sync_bundles;

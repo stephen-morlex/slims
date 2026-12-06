@@ -2,7 +2,7 @@ use ladm_domain::{Parcel, Survey, SurveyMethod};
 use laravel::db;
 use serde::Serialize;
 
-use crate::actions::rule_sets;
+use crate::actions::{protected_layers, rule_sets};
 use crate::support::postgis::{self, Overlap};
 
 #[derive(Debug, Clone, PartialEq)]
@@ -10,6 +10,8 @@ pub enum Recorded {
     Clear,
     /// Saved, but flagged with a conflict case for the county surveyor instead of silently overlapping.
     InConflict(Vec<Overlap>),
+    /// Saved, but held for the Payam Land Council: it takes in a stock route, water point or grazing area.
+    Escalated(Vec<protected_layers::Hit>),
     Rejected(&'static str),
 }
 
@@ -29,8 +31,12 @@ pub async fn record(parcel: &Parcel, origin_device_id: Option<&str>) -> laravel:
         .into_iter()
         .filter(|overlap| thresholds.is_overlap_conflict(overlap.overlap_m2))
         .collect();
+    let protected = protected_layers::overlaps(&parcel.boundary_wkt).await?;
+    if let Some(refusal) = protected_layers::refusal(&protected) {
+        return Ok(Recorded::Rejected(refusal));
+    }
 
-    let status = if conflicts.is_empty() {
+    let status = if conflicts.is_empty() && protected.is_empty() {
         "recorded"
     } else {
         "in_conflict"
@@ -67,11 +73,14 @@ pub async fn record(parcel: &Parcel, origin_device_id: Option<&str>) -> laravel:
     .await?;
 
     open_conflicts(parcel_id, &conflicts).await?;
+    protected_layers::escalate(parcel_id, &protected).await?;
 
-    if conflicts.is_empty() {
-        Ok(Recorded::Clear)
-    } else {
+    if !conflicts.is_empty() {
         Ok(Recorded::InConflict(conflicts))
+    } else if !protected.is_empty() {
+        Ok(Recorded::Escalated(protected))
+    } else {
+        Ok(Recorded::Clear)
     }
 }
 
@@ -155,12 +164,16 @@ pub async fn upgrade_geometry(survey: &Survey, origin_device_id: Option<&str>) -
         .into_iter()
         .filter(|overlap| thresholds.is_overlap_conflict(overlap.overlap_m2))
         .collect();
+    let protected = protected_layers::overlaps(&survey.boundary_wkt).await?;
+    if let Some(refusal) = protected_layers::refusal(&protected) {
+        return Ok(Upgraded::Rejected(refusal));
+    }
 
     let parcel_id = &survey.parcel_id;
     let version = current.version + 1;
     let (wkt, method, accuracy_m) = (&survey.boundary_wkt, survey.survey_method.as_str(), survey.accuracy_m);
     let (reason, surveyor_ref) = (survey.reason.trim(), &survey.surveyor_ref);
-    let in_conflict = !conflicts.is_empty();
+    let in_conflict = !conflicts.is_empty() || !protected.is_empty();
 
     db::query!(
         "INSERT INTO parcel_versions (parcel_id, version, boundary, area_m2, survey_method, accuracy_m, reason,
@@ -181,6 +194,7 @@ pub async fn upgrade_geometry(survey: &Survey, origin_device_id: Option<&str>) -
     .await?;
 
     open_conflicts(parcel_id, &conflicts).await?;
+    protected_layers::escalate(parcel_id, &protected).await?;
 
     Ok(Upgraded::Upgraded { version, conflicts })
 }

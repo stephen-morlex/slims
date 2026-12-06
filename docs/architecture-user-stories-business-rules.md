@@ -156,7 +156,7 @@ Gate: pilot parcels load from the field, overlaps open conflict cases, protected
 | B3.4 | Admin unit boundaries (state, county, payam, boma) and automatic assignment from geometry |  | To do |
 | B3.5 | Spatial conflict case workflow for the county surveyor: resolve, adjust, escalate to dispute | B3.2, B5.1 | Partial |
 | B3.6 | Zoning layers and land-use plans with effective dates |  | To do |
-| B3.7 | Protected layers: stock routes, water points, forests, shrines, with blocking rules |  | To do |
+| B3.7 | Protected layers: stock routes, water points, forests, shrines, with blocking rules. Each layer is `block` (the parcel is refused) or `escalate` (recorded in conflict and held for the PLC); stock routes, water points and grazing areas escalate by default, forests and shrines block. `protected-layers:import file.geojson` loads them; administrators and PLC members see the layers and open cases on the Protected layers page. See `docs/b3.7-protected-layers.md` |  | Done (sample Gemmaiza layers only; PLC resolution comes with B3.5 and B5.1) |
 | B3.8 | Subdivision and amalgamation with parent and child folios | B3.3, B4.3 | To do |
 | B3.9 | Map viewer (MapLibre + Martin tiles) inside Inertia pages, with layers and parcel search | B3.4 | To do |
 | B3.10 | Base imagery packaging for offline field use |  | To do |
@@ -608,7 +608,7 @@ Controls that apply to every role: two-person rule on every rights-changing deci
 | BR-CAD-02 | A boundary must be a valid polygon (or a point for first registration) and record its survey method and accuracy. | s.53 | Design | Partial |
 | BR-CAD-03 | A new boundary overlapping a live parcel by more than the tolerance is saved as in conflict and opens a conflict case; it is never silently merged. Default tolerance 5 m2. | s.53 | Parameter | Done (spike) |
 | BR-CAD-04 | A parcel in conflict cannot take any rights-changing transaction until the conflict is resolved. | s.53 | Design | To do |
-| BR-CAD-05 | An application overlapping a stock route, grazing area or water point is blocked or escalated to the PLC. | s.66 to s.68 | Law | To do |
+| BR-CAD-05 | An application overlapping a stock route, grazing area or water point is blocked or escalated to the PLC. | s.66 to s.68 | Law | Done (parcel records and resurveys) |
 | BR-CAD-06 | Subterranean resources are never part of a parcel's rights. | s.6, s.60 | Law | To do |
 | BR-CAD-07 | Geometry changes create a new parcel version with reason, method and accuracy; old versions stay. | s.57 | Design | Done |
 | BR-CAD-08 | Child parcels of a subdivision cover the parent within the tolerance; the parent folio closes and child folios carry its encumbrances. | s.55 | Design | To do |
