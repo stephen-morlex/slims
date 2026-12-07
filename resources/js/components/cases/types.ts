@@ -1,4 +1,14 @@
-export type CaseType = { code: string; steps: string[]; officers: string[]; approvers: string[]; step_days: number };
+export type CaseTypeStep = { position: number; step: string; roles: string[]; deadline_days: number; guards: string[] };
+
+export type CaseType = {
+    code: string;
+    version: number;
+    name_en: string;
+    name_ar: string;
+    officers: string[];
+    approvers: string[];
+    steps: CaseTypeStep[];
+};
 
 export type Case = {
     id: string;

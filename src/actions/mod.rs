@@ -2,6 +2,7 @@ pub mod access;
 pub mod accounts;
 pub mod admin_units;
 pub mod audit;
+pub mod case_types;
 pub mod cases;
 pub mod coi;
 pub mod courier;

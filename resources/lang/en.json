@@ -20,7 +20,8 @@
         "cases": "Cases",
         "zoning": "Zoning",
         "protected_layers": "Protected layers",
-        "map": "Map"
+        "map": "Map",
+        "case_types": "Case types"
     },
     "language": {
         "label": "Language",
@@ -463,13 +464,18 @@
         },
         "types": {
             "sporadic_registration": "Sporadic registration",
-            "spatial_conflict": "Spatial conflict"
+            "spatial_conflict": "Spatial conflict",
+            "transfer": "Transfer",
+            "allocation": "Allocation",
+            "correction": "Correction"
         },
         "step_names": {
             "intake": "Intake",
             "verification": "Verification",
             "review": "Review",
-            "decision": "Decision"
+            "decision": "Decision",
+            "application": "Application",
+            "assessment": "Assessment"
         }
     },
     "zoning": {
@@ -606,5 +612,33 @@
         },
         "holder": "Holder",
         "no_holder": "No holder registered"
+    },
+    "case_types": {
+        "title": "Case types",
+        "hint": "Each kind of case is defined as data: its steps in order, the roles that may close each, its deadline, and the land-rules checks a step must pass before the case moves on.",
+        "officers": "Officers",
+        "approvers": "Approvers",
+        "step": "Step",
+        "roles": "Roles",
+        "deadline": "Deadline",
+        "days": "days",
+        "guards": "Checks",
+        "registry": "Checks a step can require",
+        "guard_names": {
+            "area_threshold": "Area threshold",
+            "no_live_ownership": "No live owner",
+            "one_live_ownership": "One live owner",
+            "two_person": "Two-person rule",
+            "no_conflict_declared": "No conflict declared",
+            "protected_layer_clear": "Protected layers clear"
+        },
+        "guard_rules": {
+            "area_threshold": "The parcel is within the rule set’s ceiling; larger land needs Ministry approval (s.15, s.27).",
+            "no_live_ownership": "The parcel has no live ownership right yet (BR-REG-01).",
+            "one_live_ownership": "The parcel has exactly one live ownership right to move (BR-REG-01).",
+            "two_person": "The officer closing the step did not close the step before it (BR-GEN-03).",
+            "no_conflict_declared": "No officer who worked the case has declared a conflict of interest on it (BR-GEN-04).",
+            "protected_layer_clear": "The parcel is not held for the Payam Land Council over a protected layer (BR-CAD-05)."
+        }
     }
 }

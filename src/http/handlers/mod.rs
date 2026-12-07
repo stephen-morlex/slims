@@ -4,6 +4,7 @@ pub mod auth_sessions;
 pub mod case_assignments;
 pub mod case_decisions;
 pub mod case_steps;
+pub mod case_types;
 pub mod cases;
 pub mod conflict_declarations;
 pub mod dashboard;

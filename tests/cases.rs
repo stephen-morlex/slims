@@ -1,12 +1,12 @@
 mod support;
 
 use app::actions::cases::{self, Acted, NewCase};
-use app::actions::coi;
 use app::actions::decisions::{self, Decided};
+use app::actions::{coi, parcels};
 use app::models::User;
 use app::support::actor::Actor;
 use laravel::testing::prelude::*;
-use support::{admin_unit, officer};
+use support::{admin_unit, officer, parcel, square};
 
 const JUBA: &str = "ces.juba";
 
@@ -17,10 +17,12 @@ async fn units() -> laravel::Result<()> {
 }
 
 async fn open(clerk: &User) -> laravel::Result<String> {
+    let plot = parcel(square(0.0));
+    parcels::record(&plot, None).await?;
     let case = NewCase {
         case_type: "sporadic_registration",
         jurisdiction_path: JUBA,
-        parcel_id: None,
+        parcel_id: Some(&plot.parcel_id),
         applicant_ref: Some("Applicant 17"),
         summary: "Holder applies to register a homestead plot",
     };

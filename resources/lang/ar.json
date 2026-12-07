@@ -20,7 +20,8 @@
         "cases": "القضايا",
         "zoning": "التخطيط",
         "protected_layers": "الطبقات المحمية",
-        "map": "الخريطة"
+        "map": "الخريطة",
+        "case_types": "أنواع القضايا"
     },
     "language": {
         "label": "اللغة",
@@ -463,13 +464,18 @@
         },
         "types": {
             "sporadic_registration": "تسجيل فردي",
-            "spatial_conflict": "تعارض مكاني"
+            "spatial_conflict": "تعارض مكاني",
+            "transfer": "نقل ملكية",
+            "allocation": "تخصيص",
+            "correction": "تصحيح"
         },
         "step_names": {
             "intake": "الاستلام",
             "verification": "التحقق",
             "review": "المراجعة",
-            "decision": "القرار"
+            "decision": "القرار",
+            "application": "الطلب",
+            "assessment": "التقييم"
         }
     },
     "zoning": {
@@ -606,5 +612,33 @@
         },
         "holder": "صاحب الحق",
         "no_holder": "لا يوجد صاحب حق مسجل"
+    },
+    "case_types": {
+        "title": "أنواع القضايا",
+        "hint": "كل نوع من القضايا معرّف كبيانات: خطواته بالترتيب، والأدوار التي يمكنها إغلاق كل خطوة، ومهلتها، وفحوص قواعد الأراضي التي يجب أن تجتازها الخطوة قبل أن تنتقل القضية.",
+        "officers": "الموظفون",
+        "approvers": "المعتمِدون",
+        "step": "الخطوة",
+        "roles": "الأدوار",
+        "deadline": "المهلة",
+        "days": "يومًا",
+        "guards": "الفحوص",
+        "registry": "الفحوص التي يمكن أن تطلبها الخطوة",
+        "guard_names": {
+            "area_threshold": "حد المساحة",
+            "no_live_ownership": "لا مالك قائم",
+            "one_live_ownership": "مالك قائم واحد",
+            "two_person": "قاعدة الشخصين",
+            "no_conflict_declared": "لا تضارب مصالح معلن",
+            "protected_layer_clear": "خالية من الطبقات المحمية"
+        },
+        "guard_rules": {
+            "area_threshold": "القطعة ضمن الحد الأقصى في مجموعة القواعد؛ الأرض الأكبر تحتاج إلى موافقة الوزارة (المادتان 15 و27).",
+            "no_live_ownership": "لا يوجد على القطعة حق ملكية قائم بعد (BR-REG-01).",
+            "one_live_ownership": "على القطعة حق ملكية قائم واحد بالضبط لنقله (BR-REG-01).",
+            "two_person": "الموظف الذي يغلق الخطوة لم يغلق الخطوة السابقة لها (BR-GEN-03).",
+            "no_conflict_declared": "لم يعلن أي موظف عمل على القضية تضارب مصالح فيها (BR-GEN-04).",
+            "protected_layer_clear": "القطعة غير محتجزة لدى مجلس أراضي البيام بسبب طبقة محمية (BR-CAD-05)."
+        }
     }
 }

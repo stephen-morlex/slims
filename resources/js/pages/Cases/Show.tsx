@@ -44,7 +44,7 @@ interface Props {
 export default function Show({ case: item, caseType, steps, candidates, can, conflicted }: Props) {
     const { t, locale } = useI18n();
     const date = (value: string) => formatDate(value, locale.lang);
-    const atDecisionStep = caseType.steps[caseType.steps.length - 1] === item.current_step;
+    const atDecisionStep = caseType.steps[caseType.steps.length - 1]?.step === item.current_step;
     const fallback = <Skeleton className="h-24 w-full" />;
 
     return (
