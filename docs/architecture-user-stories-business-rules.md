@@ -169,7 +169,7 @@ Gate: a registrar opens a folio, registers a right and prints a QR-verifiable ce
 | --- | --- | --- | --- |
 | B4.1 | Rights table with one live ownership-class right per parcel enforced in the database |  | Done (spike) |
 | B4.2 | Parties: persons, groups, communities, companies, government bodies; identity evidence |  | Done (see [parties spec](parties.md)) |
-| B4.3 | Folios (BA units) with rights and encumbrances in priority order | B4.1, B4.2 | To do |
+| B4.3 | Folios (BA units) with rights and encumbrances in priority order | B4.1, B4.2 | Done (see [folios spec](folios-b4.3.md)) |
 | B4.4 | Co-ownership: shares that sum to one, joint spouses (adjust the one-owner index to allow shares) | B4.1, B4.2 | Partial |
 | B4.5 | Right types beyond ownership: lease, sublease, usufruct, easement, mortgage, caveat, with term validation | B4.3 | Partial |
 | B4.6 | Sporadic registration case (holder applies at the desk) | B5.1 | To do |
@@ -595,8 +595,8 @@ Controls that apply to every role: two-person rule on every rights-changing deci
 | ID | Rule | Act | Type | Status |
 | --- | --- | --- | --- | --- |
 | BR-PAR-01 | A party is a person, community, clan, family, association, company or government body. | s.11, s.58 | Law | Done |
-| BR-PAR-02 | A non-citizen may hold land only by lease for a fixed term, never freehold or customary ownership. | s.14 | Law | Partial (citizenship recorded and shown; enforced when rights are registered, B4.3) |
-| BR-PAR-03 | A community or group holder must have named trustees or members recorded before a right is registered to it. | s.11, s.58 | Law | Partial (trustees and members recorded, group flagged until one exists; enforced in B4.3) |
+| BR-PAR-02 | A non-citizen may hold land only by lease for a fixed term, never freehold or customary ownership. | s.14 | Law | Done (enforced when a right is registered to a recorded party, B4.3) |
+| BR-PAR-03 | A community or group holder must have named trustees or members recorded before a right is registered to it. | s.11, s.58 | Law | Done (enforced when a right is registered to a recorded party, B4.3) |
 | BR-PAR-04 | Women may own and inherit land; spouses can be joint owners on request. | s.13 | Law | To do |
 | BR-PAR-05 | Identity is proven by national ID or, where none exists, by two witness statements recorded with the party. | s.39, s.81 | Design | Done |
 
@@ -620,7 +620,7 @@ Controls that apply to every role: two-person rule on every rights-changing deci
 | --- | --- | --- | --- | --- |
 | BR-REG-01 | A parcel holds at most one live ownership-class right (customary ownership or freehold), except co-ownership shares that sum to one. | s.53 | Law | Partial |
 | BR-REG-02 | A rights-changing event is applied only if the recording office holds the parcel's lock; the lock is consumed on success. | s.53, s.60 | Design | Done (spike) |
-| BR-REG-03 | Each parcel has one folio listing rights and encumbrances in priority order of registration. | s.55, s.57 | Law | To do |
+| BR-REG-03 | Each parcel has one folio listing rights and encumbrances in priority order of registration. | s.55, s.57 | Law | Done (B4.3) |
 | BR-REG-04 | Leases over two years must be registered to be enforceable against third parties. | s.56 | Law | To do |
 | BR-REG-05 | First registration needs a public display period with objections before approval. Default 30 days. | s.53 to s.59 | Parameter | To do |
 | BR-REG-06 | An open caveat blocks transfer, new grant, mortgage and subdivision of the parcel. | s.91 to s.99 | Design | To do |

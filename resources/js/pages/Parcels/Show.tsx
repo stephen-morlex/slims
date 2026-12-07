@@ -1,13 +1,16 @@
+import { Link } from '@inertiajs/react';
 import { lazy, Suspense } from 'react';
 
 import AppLayout from '@/components/AppLayout';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useI18n } from '@/lib/i18n';
 
 const UpgradeForm = lazy(() => import('@/components/parcels/upgrade-form'));
+const EntryForm = lazy(() => import('@/components/folios/entry-form'));
 
 type Parcel = {
     id: string;
@@ -77,10 +80,16 @@ export default function Show({
     parcel,
     versions,
     canSurvey,
+    folioId,
+    canRegister,
+    lockHeld,
 }: {
     parcel: Parcel;
     versions: Version[];
     canSurvey: boolean;
+    folioId: string | null;
+    canRegister: boolean;
+    lockHeld: boolean;
 }) {
     const { t, locale } = useI18n();
     const method = (value: string) => t(`parcel.methods.${value}`);
@@ -134,6 +143,36 @@ export default function Show({
                             </div>
                         </dl>
                     </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-4">
+                        <div className="space-y-1.5">
+                            <CardTitle>{t('folio.number')}</CardTitle>
+                            {!folioId && <CardDescription>{t('folio.no_folio')}</CardDescription>}
+                        </div>
+                        {folioId && (
+                            <Button variant="outline" render={<Link href={`/folios/${folioId}`} />}>
+                                {t('folio.open_folio')}
+                            </Button>
+                        )}
+                    </CardHeader>
+                    {!folioId && canRegister && (
+                        <CardContent>
+                            {lockHeld ? (
+                                <Suspense fallback={<Skeleton className="h-24 w-full" />}>
+                                    <EntryForm parcelId={parcel.id} />
+                                </Suspense>
+                            ) : (
+                                <p className="text-sm text-muted-foreground">
+                                    {t('folio.lock_needed')}{' '}
+                                    <Link href="/parcel-locks" className="text-primary hover:underline">
+                                        {t('nav.parcel_locks')}
+                                    </Link>
+                                </p>
+                            )}
+                        </CardContent>
+                    )}
                 </Card>
 
                 <Card>

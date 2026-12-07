@@ -3,8 +3,9 @@ use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 use laravel::validation::{ValidRequest, invalid};
 
-use crate::actions::access;
 use crate::actions::parcels::{self, Resurveyed};
+use crate::actions::{access, folios, parcel_locks};
+use crate::config::sync::sync;
 use crate::models::User;
 use crate::support::actor::Actor;
 
@@ -29,6 +30,7 @@ pub async fn show(user: Authenticated<User>, Params(parcel): Params<String>) -> 
     let Some(current) = parcels::current(&parcel).await? else {
         return Err(laravel::abort(404));
     };
+    let can_register = access::registers(&user).await?;
 
     Ok(inertia::render(
         "Parcels/Show",
@@ -36,6 +38,9 @@ pub async fn show(user: Authenticated<User>, Params(parcel): Params<String>) -> 
             "parcel" => current,
             "versions" => parcels::versions(&parcel).await?,
             "canSurvey" => access::surveys(&user).await?,
+            "folioId" => folios::for_parcel(&parcel).await?,
+            "canRegister" => can_register,
+            "lockHeld" => can_register && parcel_locks::is_held_by(&parcel, &sync().office_id).await?,
         },
     ))
 }

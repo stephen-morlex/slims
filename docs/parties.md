@@ -17,8 +17,8 @@ All three tables are append-only, like the evidence store: nothing is updated or
 ## Rules applied
 
 - **BR-PAR-05 identity.** A person is proven by a national ID or passport, or where none exists by statements from two different witnesses (names compared without case or extra spaces). A company, association or government body is proven by its registration certificate. A national ID typed on the new-party form is recorded as evidence straight away.
-- **BR-PAR-02 citizenship.** A person, company or association whose nationality is not `SS` is shown as "lease only". Refusing freehold or customary ownership to them happens when rights are registered (B4.3), using `Standing.is_citizen`.
-- **BR-PAR-03 trustees.** A customary group or association with no trustee or member is flagged "needs a trustee". B4.3 should refuse to register a right to a party whose `Standing.needs_trustees` is true.
+- **BR-PAR-02 citizenship.** A person, company or association whose nationality is not `SS` is shown as "lease only". Folios (B4.3) refuse freehold or customary ownership to them, using `Standing.is_citizen`.
+- **BR-PAR-03 trustees.** A customary group or association with no trustee or member is flagged "needs a trustee". Folios (B4.3) refuse to register a right to a party whose `Standing.needs_trustees` is true.
 - **BR-GEN-06 and BR-PAR-04.** Sex is recorded for statistics only. No rule reads it.
 
 ## Sync

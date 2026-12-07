@@ -10,6 +10,7 @@ pub mod decisions;
 pub mod devices;
 pub mod documents;
 pub mod downstream;
+pub mod folios;
 pub mod forwarding;
 pub mod login_codes;
 pub mod monitoring;
