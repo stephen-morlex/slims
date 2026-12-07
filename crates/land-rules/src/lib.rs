@@ -65,6 +65,56 @@ pub const PARAMETERS: &[Parameter] = &[
         min: 1.0,
         max: 365.0,
     },
+    Parameter {
+        key: "deadline_reminder_days",
+        min: 1.0,
+        max: 60.0,
+    },
+    Parameter {
+        key: "deadline_escalation_days",
+        min: 1.0,
+        max: 90.0,
+    },
+    Parameter {
+        key: "period_public_display_days",
+        min: 1.0,
+        max: 365.0,
+    },
+    Parameter {
+        key: "period_allocation_notice_days",
+        min: 1.0,
+        max: 365.0,
+    },
+    Parameter {
+        key: "period_occupant_notice_days",
+        min: 1.0,
+        max: 365.0,
+    },
+    Parameter {
+        key: "period_written_notice_months",
+        min: 1.0,
+        max: 60.0,
+    },
+    Parameter {
+        key: "period_lease_remedy_days",
+        min: 1.0,
+        max: 365.0,
+    },
+    Parameter {
+        key: "period_appeal_months",
+        min: 1.0,
+        max: 60.0,
+    },
+    Parameter {
+        key: "period_irregular_allocation_months",
+        min: 1.0,
+        max: 60.0,
+    },
+    Parameter {
+        key: "period_compensation_payment_days",
+        min: 1.0,
+        max: 365.0,
+    },
 ];
 
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]
@@ -127,6 +177,19 @@ impl RuleSet {
 
     pub fn dormant_account_days(&self) -> i32 {
         self.get("dormant_account_days").unwrap_or(60.0) as i32
+    }
+
+    pub fn deadline_reminder_days(&self) -> i32 {
+        self.get("deadline_reminder_days").unwrap_or(3.0) as i32
+    }
+
+    pub fn deadline_escalation_days(&self) -> i32 {
+        self.get("deadline_escalation_days").unwrap_or(7.0) as i32
+    }
+
+    /// A whole-number period length such as `period_appeal_months`, if this rule set sets it.
+    pub fn period(&self, key: &str) -> Option<i32> {
+        self.get(key).map(|value| value as i32)
     }
 
     fn get(&self, key: &str) -> Option<f64> {

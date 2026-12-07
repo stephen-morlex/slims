@@ -191,7 +191,7 @@ Gate: one case type runs end to end with deadlines, a consultation, a public not
 | B5.3 | Consultations: notice, attendance by gender and role, minutes, signatures or thumbprints, objections | B5.1 | To do |
 | B5.4 | Public notices on boards, radio, SMS and portal, with objection windows | B5.1 | To do |
 | B5.5 | Objections open dispute cases and place a caveat | B5.4, B10.1 | To do |
-| B5.6 | Deadline engine: statutory periods, reminders, escalation on breach | B5.1 | To do |
+| B5.6 | Deadline engine: statutory periods, reminders, escalation on breach. Eight statutory periods (windows and duties) take their length from the rule set; `deadlines:sweep` runs hourly to remind the holder, tell them when a window closes, alert holder and supervisors on a breach, and escalate a level up after `deadline_escalation_days`. Alerts are in-app at `/deadline-alerts`. See `docs/b5.6-deadline-engine.md` | B5.1 | Done (in-app alerts only; SMS with B5.4) |
 | B5.7 | Statutory notice and letter templates (English and Arabic) with computed dates | B5.6 | To do |
 | B5.8 | Officer work queues per jurisdiction and role | B5.1 | To do |
 

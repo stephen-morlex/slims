@@ -7,6 +7,7 @@ pub mod cases;
 pub mod coi;
 pub mod courier;
 pub mod dashboard;
+pub mod deadlines;
 pub mod decisions;
 pub mod devices;
 pub mod documents;

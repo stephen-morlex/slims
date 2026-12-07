@@ -22,7 +22,8 @@
         "protected_layers": "Protected layers",
         "map": "Map",
         "case_types": "Case types",
-        "folios": "Folios"
+        "folios": "Folios",
+        "deadline_alerts": "Deadline alerts"
     },
     "language": {
         "label": "Language",
@@ -703,5 +704,70 @@
         "open_folio": "Open folio",
         "no_folio": "No folio yet. The first right registered on this parcel opens it.",
         "audit": "Audit trail"
+    },
+    "deadlines": {
+        "title": "Deadlines",
+        "hint": "The current step deadline and the statutory periods running on this case.",
+        "empty": "No statutory period has been started on this case.",
+        "period": "Period",
+        "kind": "Kind",
+        "began": "Began",
+        "due": "Due",
+        "state": "State",
+        "law": "Law",
+        "rule_set": "Rule set",
+        "current_step": "Current step",
+        "start": "Start a period",
+        "start_hint": "Give the date the period began, such as the day a notice was served.",
+        "began_on": "Began on",
+        "submit": "Start period",
+        "meet": "Mark met",
+        "met_note": "How the duty was met",
+        "met_by": "Met by",
+        "kinds": {
+            "window": "Window",
+            "duty": "Duty"
+        },
+        "units": {
+            "days": "days",
+            "months": "months"
+        },
+        "states": {
+            "running": "Running",
+            "due_soon": "Due soon",
+            "closed": "Closed",
+            "breached": "Breached",
+            "escalated": "Escalated",
+            "met": "Met",
+            "overdue": "Overdue",
+            "done": "Done"
+        },
+        "periods": {
+            "public_display": "Public display before registration",
+            "allocation_notice": "Allocation notice window",
+            "occupant_notice": "Notice to an occupant after the Act",
+            "written_notice": "Written notice to an occupant",
+            "lease_remedy": "Time to remedy a lease breach",
+            "appeal": "Appeal window",
+            "irregular_allocation": "Court referral of an irregular allocation",
+            "compensation_payment": "Compensation payment"
+        },
+        "alerts": {
+            "title": "Deadline alerts",
+            "hint": "Reminders before deadlines fall due, and alerts when one is missed or escalated to you.",
+            "empty": "You have no deadline alerts.",
+            "case": "Case",
+            "about": "About",
+            "raised": "Raised",
+            "mark_read": "Mark read",
+            "read": "Read",
+            "kinds": {
+                "reminder": "Reminder",
+                "closed": "Window closed",
+                "breach": "Missed",
+                "escalation": "Escalated"
+            },
+            "step": "Step"
+        }
     }
 }
