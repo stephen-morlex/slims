@@ -23,7 +23,8 @@
         "map": "Map",
         "case_types": "Case types",
         "folios": "Folios",
-        "deadline_alerts": "Deadline alerts"
+        "deadline_alerts": "Deadline alerts",
+        "work_queue": "My work queue"
     },
     "language": {
         "label": "Language",
@@ -769,5 +770,26 @@
             },
             "step": "Step"
         }
+    },
+    "work_queue": {
+        "title": "My work queue",
+        "hint": "Open cases you should act on next, across your roles and jurisdictions. Overdue cases come first, then the nearest deadline.",
+        "empty": "Nothing is waiting for you.",
+        "all": "All",
+        "all_queues": "All my queues",
+        "queue": "Queue",
+        "national": "National",
+        "next_due": "Next deadline",
+        "about": "For",
+        "state": "State",
+        "on_time": "On time",
+        "take": "Take",
+        "step_deadline": "Step deadline",
+        "sections": {
+            "mine": "Held by me",
+            "confirm": "Awaiting my confirmation",
+            "unassigned": "Unassigned"
+        },
+        "overdue": "Overdue"
     }
 }

@@ -33,4 +33,5 @@ pub mod sync_feeds;
 pub mod sync_monitor;
 pub mod users;
 pub mod welcome;
+pub mod work_queues;
 pub mod zoning_plans;
