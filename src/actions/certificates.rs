@@ -71,7 +71,7 @@ pub enum Status {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Issued {
-    Issued(Certificate),
+    Issued(Box<Certificate>),
     Refused(&'static str),
 }
 
@@ -198,9 +198,9 @@ pub async fn issue(
         )
         .await?;
 
-        Ok(Issued::Issued(
+        Ok(Issued::Issued(Box::new(
             find(&id).await?.expect("the certificate was just issued"),
-        ))
+        )))
     })
     .await
 }

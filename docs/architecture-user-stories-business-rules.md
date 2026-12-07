@@ -174,7 +174,7 @@ Gate: a registrar opens a folio, registers a right and prints a QR-verifiable ce
 | B4.5 | Right types beyond ownership: lease, sublease, usufruct, easement, mortgage, caveat, with term validation | B4.3 | Partial |
 | B4.6 | Sporadic registration case (holder applies at the desk) | B5.1 | To do |
 | B4.7 | Systematic registration campaigns: declared area, schedule, field teams, 30-day display | B5.1, B7.1 | To do |
-| B4.8 | Title and customary certificate generation with QR verification | B4.3, B1.11 | To do |
+| B4.8 | Title and customary certificate generation with QR verification | B4.3, B1.11 | Done (see [certificates spec](b4.8-certificates.md); upstream sync of certificates is left for B12.2) |
 | B4.9 | Transfers: sale, gift, inheritance, with spouse and heir consent capture | B4.3, B5.1 | To do |
 | B4.10 | Succession case for deceased owners | B4.9 | To do |
 | B4.11 | Mortgage registration, discharge and bank lookup API | B4.5 | To do |
@@ -627,7 +627,7 @@ Controls that apply to every role: two-person rule on every rights-changing deci
 | BR-REG-07 | Transfer of land held by a married owner needs the spouse's recorded consent; heirs are captured on every transfer. | s.13 | Law | To do |
 | BR-REG-08 | Land of a deceased owner moves only through a succession case. | s.13 | Law | To do |
 | BR-REG-09 | Customary rights can be transferred only within the rules of the holding community; outside transfer needs the community's recorded consent. | s.8, s.11 | Law | To do |
-| BR-REG-10 | Every certificate carries a QR code and number that resolve to its current status. | s.57 | Design | To do |
+| BR-REG-10 | Every certificate carries a QR code and number that resolve to its current status. | s.57 | Design | Done (B4.8) |
 | BR-REG-11 | Evidence may be a title, community practice or oral testimony; oral evidence is stored as audio plus transcript. | s.39, s.81 | Law | To do |
 | BR-REG-12 | Community land may be mortgaged only by a registered community. | s.35 to s.38 | Law | To do |
 
