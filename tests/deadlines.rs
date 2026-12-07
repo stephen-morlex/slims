@@ -87,7 +87,7 @@ async fn an_officer_starts_a_statutory_period_from_the_rule_set(app: Application
         .has_count("deadlines", 1)
         .equals("deadlines.0.due_at", "2026-03-08T00:00:00Z")
         .equals("deadlines.0.state", "closed")
-        .has_count("periods", 8);
+        .has_count("periods", 9);
 
     Ok(())
 }

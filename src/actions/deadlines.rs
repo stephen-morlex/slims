@@ -39,7 +39,7 @@ pub struct Period {
     pub section: &'static str,
 }
 
-pub static PERIODS: [Period; 8] = [
+pub static PERIODS: [Period; 9] = [
     Period {
         code: "public_display",
         kind: Kind::Window,
@@ -54,6 +54,14 @@ pub static PERIODS: [Period; 8] = [
         unit: Unit::Days,
         parameter: "period_allocation_notice_days",
         default: 30,
+        section: "s.41",
+    },
+    Period {
+        code: "consultation_notice",
+        kind: Kind::Window,
+        unit: Unit::Days,
+        parameter: "period_consultation_notice_days",
+        default: 7,
         section: "s.41",
     },
     Period {

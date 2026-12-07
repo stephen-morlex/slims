@@ -237,11 +237,18 @@ async fn facts(subject: &Subject<'_>, officer_id: u64) -> laravel::Result<Facts>
     .scalar::<i64>()
     .await?
     .unwrap_or(0);
+    let consulted = db::query!(
+        "SELECT count(*) FROM consultations WHERE case_id = CAST({case_id} AS uuid) AND closed_at IS NOT NULL"
+    )
+    .scalar::<i64>()
+    .await?
+    .unwrap_or(0);
 
     let mut facts = Facts {
         officer_id,
         previous_officer_id: previous_officer.map(|id| id as u64),
         conflicted_officers: conflicted as u32,
+        closed_consultations: consulted as u32,
         ..Facts::default()
     };
 

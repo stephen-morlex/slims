@@ -18,6 +18,7 @@ fn values(ceiling: f64) -> BTreeMap<String, f64> {
         ("deadline_escalation_days".to_string(), 7.0),
         ("period_public_display_days".to_string(), 30.0),
         ("period_allocation_notice_days".to_string(), 30.0),
+        ("period_consultation_notice_days".to_string(), 7.0),
         ("period_occupant_notice_days".to_string(), 7.0),
         ("period_written_notice_months".to_string(), 1.0),
         ("period_lease_remedy_days".to_string(), 30.0),

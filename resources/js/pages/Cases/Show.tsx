@@ -3,6 +3,7 @@ import { lazy, Suspense, type ReactNode } from 'react';
 import AppLayout from '@/components/AppLayout';
 import CaseDeadlines, { type Deadline, type Period } from '@/components/cases/case-deadlines';
 import type { Case, CaseType } from '@/components/cases/types';
+import type { Consultation } from '@/components/consultations/types';
 import { formatDate } from '@/components/cases/types';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -31,6 +32,11 @@ const DecideForm = lazy(() =>
         default: forms.DecideForm,
     })),
 );
+const CaseConsultations = lazy(() =>
+    import('@/components/cases/case-forms').then((forms) => ({
+        default: forms.CaseConsultations,
+    })),
+);
 const DeclareForm = lazy(() =>
     import('@/components/cases/case-forms').then((forms) => ({
         default: forms.DeclareForm,
@@ -56,9 +62,20 @@ interface Props {
     conflicted: boolean;
     deadlines: Deadline[];
     periods: Period[];
+    consultations: Consultation[];
 }
 
-export default function Show({ case: item, caseType, steps, candidates, can, conflicted, deadlines, periods }: Props) {
+export default function Show({
+    case: item,
+    caseType,
+    steps,
+    candidates,
+    can,
+    conflicted,
+    deadlines,
+    periods,
+    consultations,
+}: Props) {
     const { t, locale } = useI18n();
     const date = (value: string) => formatDate(value, locale.lang);
     const atDecisionStep = caseType.steps[caseType.steps.length - 1]?.step === item.current_step;
@@ -168,6 +185,10 @@ export default function Show({ case: item, caseType, steps, candidates, can, con
                     periods={periods}
                     canWork={can.work}
                 />
+
+                <Suspense fallback={fallback}>
+                    <CaseConsultations number={item.number} consultations={consultations} canWork={can.work} />
+                </Suspense>
 
                 {(atDecisionStep || item.decision) && (
                     <Card>

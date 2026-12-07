@@ -477,7 +477,8 @@
             "review": "Review",
             "decision": "Decision",
             "application": "Application",
-            "assessment": "Assessment"
+            "assessment": "Assessment",
+            "consultation": "Consultation"
         }
     },
     "zoning": {
@@ -632,7 +633,8 @@
             "one_live_ownership": "One live owner",
             "two_person": "Two-person rule",
             "no_conflict_declared": "No conflict declared",
-            "protected_layer_clear": "Protected layers clear"
+            "protected_layer_clear": "Protected layers clear",
+            "consultation_held": "Consultation held"
         },
         "guard_rules": {
             "area_threshold": "The parcel is within the rule set’s ceiling; larger land needs Ministry approval (s.15, s.27).",
@@ -640,7 +642,8 @@
             "one_live_ownership": "The parcel has exactly one live ownership right to move (BR-REG-01).",
             "two_person": "The officer closing the step did not close the step before it (BR-GEN-03).",
             "no_conflict_declared": "No officer who worked the case has declared a conflict of interest on it (BR-GEN-04).",
-            "protected_layer_clear": "The parcel is not held for the Payam Land Council over a protected layer (BR-CAD-05)."
+            "protected_layer_clear": "The parcel is not held for the Payam Land Council over a protected layer (BR-CAD-05).",
+            "consultation_held": "A consultation on the case has a closed record: notice, attendance by role and gender, minutes, signatures or thumbprints, and every objection answered (s.41)."
         }
     },
     "folio": {
@@ -750,7 +753,8 @@
             "lease_remedy": "Time to remedy a lease breach",
             "appeal": "Appeal window",
             "irregular_allocation": "Court referral of an irregular allocation",
-            "compensation_payment": "Compensation payment"
+            "compensation_payment": "Compensation payment",
+            "consultation_notice": "Notice of a community consultation"
         },
         "alerts": {
             "title": "Deadline alerts",
@@ -769,5 +773,101 @@
             },
             "step": "Step"
         }
+    },
+    "consultations": {
+        "title": "Consultations",
+        "hint": "Community meetings on this case: the notice that called them, who attended, the minutes, who signed, and the objections raised.",
+        "empty": "No consultation has been called on this case.",
+        "open": "Open",
+        "consultation": "Consultation",
+        "back": "Back to the case",
+        "step": "Called at step",
+        "agenda": "Agenda",
+        "place": "Place",
+        "planned_on": "Meeting date",
+        "notice": "Notice",
+        "notice_given_on": "Notice given on",
+        "notice_methods": "How notice was given",
+        "notice_text": "Text of the notice",
+        "notice_due_on": "Meeting may be held from",
+        "scheduled_by": "Called by",
+        "schedule": "Call a consultation",
+        "schedule_hint": "Record the notice that was given. The meeting can be held once the notice period in the rule set has run.",
+        "schedule_submit": "Record the notice",
+        "status": "Status",
+        "statuses": {
+            "notice_given": "Notice given",
+            "held": "Meeting held",
+            "closed": "Closed"
+        },
+        "methods": {
+            "board": "Notice board",
+            "radio": "Radio",
+            "announcement": "Announced by the chief",
+            "place_of_worship": "Church or mosque",
+            "letter": "Letter",
+            "sms": "SMS"
+        },
+        "meeting": "Meeting",
+        "meeting_hint": "Record the meeting once it has been held. Count women and men apart for each role.",
+        "held_on": "Held on",
+        "chaired_by": "Chaired by",
+        "minutes": "Minutes",
+        "recorded_by": "Recorded by",
+        "record": "Record the meeting",
+        "attendance": "Attendance",
+        "role": "Role",
+        "women": "Women",
+        "men": "Men",
+        "total": "Total",
+        "add_row": "Add a role",
+        "remove_row": "Remove",
+        "no_women": "No women are recorded as attending this consultation.",
+        "roles": {
+            "community_member": "Community member",
+            "elder": "Elder",
+            "youth": "Youth",
+            "women_group": "Women’s group",
+            "traditional_authority": "Traditional Authority",
+            "payam_land_council": "Payam Land Council",
+            "county_land_authority": "County Land Authority",
+            "applicant": "Applicant",
+            "other": "Other"
+        },
+        "signatories": "Signatures and thumbprints",
+        "signatories_empty": "No one has signed or thumbprinted the minutes yet.",
+        "name": "Name",
+        "gender": "Gender",
+        "genders": {
+            "female": "Female",
+            "male": "Male"
+        },
+        "mark": "Mark",
+        "marks": {
+            "signature": "Signature",
+            "thumbprint": "Thumbprint"
+        },
+        "witnessed_by": "Witnessed by",
+        "witness_hint": "A thumbprint needs the name of the person who witnessed it.",
+        "add_signatory": "Add signatory",
+        "objections": "Objections",
+        "objections_empty": "No objections have been raised.",
+        "objector": "Objector",
+        "grounds": "Grounds",
+        "raised_on": "Raised on",
+        "raise": "Log an objection",
+        "outcome": "Outcome",
+        "outcomes": {
+            "answered": "Answered",
+            "withdrawn": "Withdrawn",
+            "upheld": "Upheld",
+            "referred": "Referred"
+        },
+        "response": "Response",
+        "respond": "Record the response",
+        "unanswered": "Unanswered",
+        "close": "Close the record",
+        "close_hint": "Closing needs the meeting recorded, at least one signature or thumbprint, and every objection answered. A closed record cannot be changed.",
+        "closed_by": "Closed by"
     }
 }

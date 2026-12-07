@@ -20,15 +20,19 @@ pub enum Guard {
     NoConflictDeclared,
     /// The parcel is not held for the Payam Land Council over a protected layer (BR-CAD-05).
     ProtectedLayerClear,
+    /// The community was consulted and the record closed: notice, attendance, minutes, marks and
+    /// answered objections (s.41, BR-ALC-02).
+    ConsultationHeld,
 }
 
-pub const GUARDS: [Guard; 6] = [
+pub const GUARDS: [Guard; 7] = [
     Guard::AreaThreshold,
     Guard::NoLiveOwnership,
     Guard::OneLiveOwnership,
     Guard::TwoPerson,
     Guard::NoConflictDeclared,
     Guard::ProtectedLayerClear,
+    Guard::ConsultationHeld,
 ];
 
 /// What the application knows about a case when one of its steps is to close. Parcel facts are absent
@@ -41,6 +45,7 @@ pub struct Facts {
     pub officer_id: u64,
     pub previous_officer_id: Option<u64>,
     pub conflicted_officers: u32,
+    pub closed_consultations: u32,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -61,6 +66,7 @@ impl Guard {
             Guard::TwoPerson => "two_person",
             Guard::NoConflictDeclared => "no_conflict_declared",
             Guard::ProtectedLayerClear => "protected_layer_clear",
+            Guard::ConsultationHeld => "consultation_held",
         }
     }
 
@@ -98,6 +104,8 @@ impl Guard {
                 Some(count) if count > 0 => Some("the parcel is held for the Payam Land Council".into()),
                 Some(_) => None,
             },
+            Guard::ConsultationHeld => (facts.closed_consultations == 0)
+                .then(|| "the community has not been consulted, or the consultation record is not closed".into()),
         };
 
         Outcome {
@@ -120,6 +128,7 @@ mod tests {
             officer_id: 7,
             previous_officer_id: Some(3),
             conflicted_officers: 0,
+            closed_consultations: 1,
         }
     }
 
@@ -216,6 +225,13 @@ mod tests {
                 Guard::ProtectedLayerClear,
                 Facts {
                     open_protected_conflicts: Some(1),
+                    ..facts()
+                },
+            ),
+            (
+                Guard::ConsultationHeld,
+                Facts {
+                    closed_consultations: 0,
                     ..facts()
                 },
             ),
