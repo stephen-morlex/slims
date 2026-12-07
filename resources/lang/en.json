@@ -14,7 +14,8 @@
         "dashboard": "Dashboard",
         "work": "Register",
         "admin": "Administration",
-        "account": "Signed in as"
+        "account": "Signed in as",
+        "zoning": "Zoning"
     },
     "language": {
         "label": "Language",
@@ -132,6 +133,60 @@
             "handheld_gps": "Handheld GPS",
             "imagery": "Traced from imagery",
             "precise": "Precise survey"
+        }
+    },
+    "zoning": {
+        "title": "Zoning and land-use plans",
+        "hint": "The State zones land. A plan takes effect on its date and replaces the State's earlier plan from then on; applications are checked against the plan in force on their date.",
+        "plans": "Plans",
+        "empty": "No plans yet.",
+        "propose": "Propose a plan",
+        "name": "Plan name",
+        "state": "State",
+        "effective_from": "Takes effect",
+        "gazette_ref": "Gazette reference",
+        "zones": "Zones",
+        "status": "Status",
+        "statuses": {
+            "proposed": "Proposed",
+            "adopted": "Adopted",
+            "rejected": "Rejected"
+        },
+        "in_force": "In force",
+        "land_use": "Land use",
+        "label": "Zone name",
+        "boundary": "Boundary (WKT polygon or multipolygon, longitude latitude)",
+        "area": "Area",
+        "add_zone": "Add a zone",
+        "remove_zone": "Remove",
+        "submit": "Propose plan",
+        "new_hint": "A second State Ministry approver adopts the plan before it can take effect. Zones may not overlap.",
+        "check": "Zoning of a parcel",
+        "check_hint": "Shows the zones in force over a parcel on the date you choose.",
+        "parcel": "Parcel ID",
+        "on": "On",
+        "look_up": "Check",
+        "none": "No plan in force zones this parcel on that date.",
+        "overlap": "Overlap",
+        "plan": "Plan",
+        "details": "Plan details",
+        "decide": "Adopt or reject",
+        "decide_hint": "A second State Ministry approver decides. You cannot decide a plan you proposed.",
+        "adopt": "Adopt",
+        "reject": "Reject",
+        "reasons": "Reasons",
+        "record": "Record decision",
+        "land_uses": {
+            "residential": "Residential",
+            "commercial": "Commercial",
+            "industrial": "Industrial",
+            "mixed_use": "Mixed use",
+            "agricultural": "Agricultural",
+            "pastoral": "Pastoral and grazing",
+            "forest": "Forest",
+            "conservation": "Conservation",
+            "public_facilities": "Public facilities",
+            "open_space": "Open space"
         }
     }
 }

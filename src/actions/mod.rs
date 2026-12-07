@@ -17,3 +17,4 @@ pub mod replay;
 pub mod rights;
 pub mod rule_sets;
 pub mod sync;
+pub mod zoning;

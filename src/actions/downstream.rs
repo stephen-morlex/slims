@@ -9,7 +9,7 @@ use serde::Serialize;
 use sync_core::{Bundle, ChainHead, Envelope, Keyring, Outbox};
 
 use crate::actions::audit::{self, Change};
-use crate::actions::devices;
+use crate::actions::{devices, zoning};
 use crate::config::sync::{Upstream, sync};
 use crate::support::actor::Actor;
 use crate::support::signed_request;
@@ -231,6 +231,7 @@ async fn apply_event(event: &LandEvent, office_id: &str) -> laravel::Result<()> 
                 }
             }
         }
+        LandEvent::ZoningPlanAdopted(plan) => zoning::apply_adoption(plan).await?,
         LandEvent::DecisionRecorded(decision) => {
             let (id, kind, subject_type, subject_id, outcome, decided_at) = (
                 &decision.decision_id,

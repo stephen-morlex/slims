@@ -155,7 +155,7 @@ Gate: pilot parcels load from the field, overlaps open conflict cases, protected
 | B3.3 | Parcel versions: geometry upgrade (sketch to GPS to precise) with accuracy and reason | B3.1 | Done |
 | B3.4 | Admin unit boundaries (state, county, payam, boma) and automatic assignment from geometry |  | To do |
 | B3.5 | Spatial conflict case workflow for the county surveyor: resolve, adjust, escalate to dispute | B3.2, B5.1 | Partial |
-| B3.6 | Zoning layers and land-use plans with effective dates |  | To do |
+| B3.6 | Zoning layers and land-use plans with effective dates |  | Done |
 | B3.7 | Protected layers: stock routes, water points, forests, shrines, with blocking rules |  | To do |
 | B3.8 | Subdivision and amalgamation with parent and child folios | B3.3, B4.3 | To do |
 | B3.9 | Map viewer (MapLibre + Martin tiles) inside Inertia pages, with layers and parcel search | B3.4 | To do |

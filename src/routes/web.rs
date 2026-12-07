@@ -4,7 +4,7 @@ use laravel::prelude::*;
 
 use crate::http::handlers::{
     audit_trails, auth_sessions, conflict_declarations, dashboard, decision_outcomes, devices, documents, locales,
-    login_codes, parcel_locks, parcels, role_assignments, rule_sets, sync_monitor, users, welcome,
+    login_codes, parcel_locks, parcels, role_assignments, rule_sets, sync_monitor, users, welcome, zoning_plans,
 };
 use crate::http::middleware::track_activity;
 
@@ -46,6 +46,11 @@ pub fn routes(route: &mut Router) {
 
         route.get("/parcels/{parcel}", parcels::show);
         route.post("/parcels/{parcel}/surveys", parcels::survey);
+
+        route.get("/zoning-plans", zoning_plans::index);
+        route.get("/zoning-plans/new", zoning_plans::create);
+        route.post("/zoning-plans", zoning_plans::store);
+        route.get("/zoning-plans/{plan}", zoning_plans::show);
 
         route.get("/documents/new", documents::create);
         route

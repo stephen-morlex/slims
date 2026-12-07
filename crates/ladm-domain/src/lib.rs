@@ -4,6 +4,9 @@
 
 use serde::{Deserialize, Serialize};
 
+mod zoning;
+pub use zoning::*;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum LandClass {
@@ -391,6 +394,7 @@ pub enum LandEvent {
     LockGranted(LockGrant),
     LockReleased(LockRelease),
     RuleSetPublished(RuleSetPublication),
+    ZoningPlanAdopted(ZoningPlanAdoption),
     DecisionRecorded(DecisionNotice),
     UpstreamRefused(UpstreamRefusal),
 }
@@ -419,6 +423,7 @@ impl LandEvent {
             Self::LockGranted(lock) => ("parcel", &lock.parcel_id),
             Self::LockReleased(release) => ("parcel", &release.parcel_id),
             Self::RuleSetPublished(_) => ("rule_set", "current"),
+            Self::ZoningPlanAdopted(plan) => ("zoning_plan", &plan.plan_id),
             Self::DecisionRecorded(decision) => ("decision", &decision.decision_id),
             Self::UpstreamRefused(refusal) => ("sync_event", &refusal.event_id),
         }
@@ -452,6 +457,7 @@ impl LandEvent {
             Self::LockGranted(_)
                 | Self::LockReleased(_)
                 | Self::RuleSetPublished(_)
+                | Self::ZoningPlanAdopted(_)
                 | Self::DecisionRecorded(_)
                 | Self::UpstreamRefused(_)
         )

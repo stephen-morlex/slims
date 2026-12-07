@@ -16,3 +16,4 @@ pub mod sync_feeds;
 pub mod sync_monitor;
 pub mod users;
 pub mod welcome;
+pub mod zoning_plans;
