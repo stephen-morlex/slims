@@ -1,7 +1,16 @@
 import { useForm } from '@inertiajs/react';
 import type { FormEvent } from 'react';
 
-import AppLayout, { FieldError } from '../../components/AppLayout';
+import AppLayout from '@/components/AppLayout';
+import { FieldError } from '@/components/field-error';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { useI18n } from '@/lib/i18n';
 
 interface Device {
     id: string;
@@ -16,51 +25,96 @@ interface Device {
     last_contact_at: string | null;
 }
 
+const KINDS = ['tablet', 'relay'];
+
 export default function Devices({ devices, officeId }: { devices: Device[]; officeId: string }) {
+    const { t } = useI18n();
+    const time = (value: string | null) =>
+        value === null ? '' : new Date(value).toLocaleString(document.documentElement.lang);
+
     return (
-        <AppLayout title="Devices and relays">
-            <EnrolForm officeId={officeId} />
-            <table className="w-full text-left text-sm">
-                <thead className="text-zinc-500">
-                    <tr>
-                        <th className="py-2">Device</th>
-                        <th>Office</th>
-                        <th>Last event</th>
-                        <th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {devices.map((device) => (
-                        <tr key={device.id} className="border-t border-zinc-200 align-top">
-                            <td className="py-2">
-                                <div className="font-medium">{device.id}</div>
-                                <div className="text-zinc-500">{device.kind}</div>
-                            </td>
-                            <td className="py-2">{device.office_id}</td>
-                            <td className="py-2">
-                                {device.head_sequence
-                                    ? `#${device.head_sequence} at ${device.last_contact_at}`
-                                    : 'none yet'}
-                            </td>
-                            <td className="py-2">
-                                {device.revoked_at ? (
-                                    <span className="text-red-700">
-                                        Revoked {device.revoked_at} after #{device.revoked_after_sequence} (
-                                        {device.revoked_reason})
-                                    </span>
-                                ) : (
-                                    <RevokeForm deviceId={device.id} />
-                                )}
-                            </td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
+        <AppLayout title={t('devices.title')}>
+            <div className="space-y-6">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>{t('devices.enrol')}</CardTitle>
+                        <CardDescription>{t('devices.enrol_hint')}</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <EnrolForm officeId={officeId} />
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle>{t('devices.enrolled')}</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        {devices.length === 0 ? (
+                            <p className="text-sm text-muted-foreground">{t('devices.empty')}</p>
+                        ) : (
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>{t('devices.device')}</TableHead>
+                                        <TableHead>{t('devices.office')}</TableHead>
+                                        <TableHead>{t('devices.last_event')}</TableHead>
+                                        <TableHead>{t('devices.status')}</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {devices.map((device) => (
+                                        <TableRow key={device.id} className="align-top">
+                                            <TableCell>
+                                                <div dir="ltr" className="rtl:text-right font-medium">
+                                                    {device.id}
+                                                </div>
+                                                <div className="text-muted-foreground">
+                                                    {t(`devices.kinds.${device.kind}`)}
+                                                </div>
+                                            </TableCell>
+                                            <TableCell dir="ltr" className="rtl:text-right">
+                                                {device.office_id}
+                                            </TableCell>
+                                            <TableCell>
+                                                {device.head_sequence
+                                                    ? t('devices.last_event_value')
+                                                          .replace('{sequence}', String(device.head_sequence))
+                                                          .replace('{time}', time(device.last_contact_at))
+                                                    : t('devices.none_yet')}
+                                            </TableCell>
+                                            <TableCell className="whitespace-normal">
+                                                {device.revoked_at ? (
+                                                    <div className="space-y-1">
+                                                        <Badge variant="destructive">{t('devices.revoked')}</Badge>
+                                                        <p className="text-muted-foreground">
+                                                            {t('devices.revoked_detail')
+                                                                .replace('{time}', time(device.revoked_at))
+                                                                .replace(
+                                                                    '{sequence}',
+                                                                    String(device.revoked_after_sequence ?? 0),
+                                                                )
+                                                                .replace('{reason}', device.revoked_reason ?? '')}
+                                                        </p>
+                                                    </div>
+                                                ) : (
+                                                    <RevokeForm deviceId={device.id} />
+                                                )}
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        )}
+                    </CardContent>
+                </Card>
+            </div>
         </AppLayout>
     );
 }
 
 function EnrolForm({ officeId }: { officeId: string }) {
+    const { t } = useI18n();
     const { data, setData, post, processing, errors, reset } = useForm({
         device_id: '',
         office_id: officeId,
@@ -74,50 +128,65 @@ function EnrolForm({ officeId }: { officeId: string }) {
     }
 
     return (
-        <form onSubmit={submit} className="mb-6 flex flex-wrap items-start gap-2 text-sm">
-            <div>
-                <input
-                    aria-label="Device ID"
-                    placeholder="Device ID, e.g. terekeka-tab-07"
+        <form onSubmit={submit} className="grid gap-4 sm:grid-cols-3">
+            <div className="space-y-2">
+                <Label htmlFor="device_id">{t('devices.device_id')}</Label>
+                <Input
+                    id="device_id"
+                    dir="ltr"
+                    placeholder={t('devices.device_id_placeholder')}
                     value={data.device_id}
                     onChange={(event) => setData('device_id', event.target.value)}
-                    className="w-56 rounded border border-zinc-300 px-2 py-1"
                 />
                 <FieldError message={errors.device_id} />
             </div>
-            <input
-                aria-label="Office"
-                value={data.office_id}
-                onChange={(event) => setData('office_id', event.target.value)}
-                className="w-40 rounded border border-zinc-300 px-2 py-1"
-            />
-            <select
-                aria-label="Kind"
-                value={data.kind}
-                onChange={(event) => setData('kind', event.target.value)}
-                className="rounded border border-zinc-300 px-2 py-1"
-            >
-                <option value="tablet">Tablet</option>
-                <option value="relay">County relay</option>
-            </select>
-            <div>
-                <input
-                    aria-label="Public key"
-                    placeholder="Public key (base64)"
+            <div className="space-y-2">
+                <Label htmlFor="office_id">{t('devices.office')}</Label>
+                <Input
+                    id="office_id"
+                    dir="ltr"
+                    value={data.office_id}
+                    onChange={(event) => setData('office_id', event.target.value)}
+                />
+                <FieldError message={errors.office_id} />
+            </div>
+            <div className="space-y-2">
+                <Label htmlFor="kind">{t('devices.kind')}</Label>
+                <NativeSelect
+                    id="kind"
+                    wrapperClassName="w-full"
+                    value={data.kind}
+                    onChange={(event) => setData('kind', event.target.value)}
+                >
+                    {KINDS.map((kind) => (
+                        <NativeSelectOption key={kind} value={kind}>
+                            {t(`devices.kinds.${kind}`)}
+                        </NativeSelectOption>
+                    ))}
+                </NativeSelect>
+            </div>
+            <div className="space-y-2 sm:col-span-3">
+                <Label htmlFor="public_key">{t('devices.public_key')}</Label>
+                <Input
+                    id="public_key"
+                    dir="ltr"
+                    className="font-mono text-xs"
                     value={data.public_key}
                     onChange={(event) => setData('public_key', event.target.value)}
-                    className="w-80 rounded border border-zinc-300 px-2 py-1 font-mono text-xs"
                 />
                 <FieldError message={errors.public_key} />
             </div>
-            <button type="submit" disabled={processing} className="rounded bg-zinc-900 px-3 py-1 text-white">
-                Enrol
-            </button>
+            <div className="sm:col-span-3">
+                <Button type="submit" disabled={processing}>
+                    {t('devices.submit')}
+                </Button>
+            </div>
         </form>
     );
 }
 
 function RevokeForm({ deviceId }: { deviceId: string }) {
+    const { t } = useI18n();
     const { data, setData, post, processing, errors } = useForm({ reason: '' });
 
     function submit(event: FormEvent) {
@@ -126,17 +195,19 @@ function RevokeForm({ deviceId }: { deviceId: string }) {
     }
 
     return (
-        <form onSubmit={submit} className="flex flex-wrap gap-1">
-            <input
-                aria-label="Reason"
-                placeholder="Reason, e.g. reported stolen"
-                value={data.reason}
-                onChange={(event) => setData('reason', event.target.value)}
-                className="w-48 rounded border border-zinc-300 px-1"
-            />
-            <button type="submit" disabled={processing} className="rounded border border-red-700 px-2 text-red-700">
-                Revoke
-            </button>
+        <form onSubmit={submit} className="space-y-1">
+            <div className="flex flex-wrap gap-2">
+                <Input
+                    aria-label={t('devices.reason')}
+                    placeholder={t('devices.reason_placeholder')}
+                    value={data.reason}
+                    onChange={(event) => setData('reason', event.target.value)}
+                    className="h-8 w-48"
+                />
+                <Button type="submit" variant="destructive" size="sm" disabled={processing}>
+                    {t('devices.revoke')}
+                </Button>
+            </div>
             <FieldError message={errors.reason} />
         </form>
     );

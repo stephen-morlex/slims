@@ -1,7 +1,17 @@
 import { Link, useForm } from '@inertiajs/react';
+import { Clock } from 'lucide-react';
 import type { FormEvent } from 'react';
 
-import AppLayout, { FieldError } from '../../components/AppLayout';
+import AppLayout from '@/components/AppLayout';
+import { FieldError } from '@/components/field-error';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { useI18n } from '@/lib/i18n';
 
 interface HeldLock {
     id: string;
@@ -21,6 +31,7 @@ interface Props {
 }
 
 export default function Locks({ locks, officeId, issuesLocks, warningMinutes }: Props) {
+    const { t } = useI18n();
     const { data, setData, post, processing, errors, reset } = useForm({ parcel_id: '', case_ref: '' });
 
     function submit(event: FormEvent) {
@@ -31,88 +42,129 @@ export default function Locks({ locks, officeId, issuesLocks, warningMinutes }: 
     const expiring = locks.filter((lock) => lock.minutes_left < warningMinutes);
 
     return (
-        <AppLayout title="Parcel locks">
-            <p className="mb-4 text-sm text-zinc-600">
-                A rights-changing decision needs this office ({officeId}) to hold the parcel's lock.{' '}
-                {issuesLocks ? 'This state hub issues locks.' : 'Requests go to the state hub, so they need a link.'}
-            </p>
+        <AppLayout title={t('locks.title')}>
+            <div className="space-y-6">
+                {expiring.length > 0 && (
+                    <Alert>
+                        <Clock className="text-amber-600 dark:text-amber-400" />
+                        <AlertTitle>
+                            {(expiring.length === 1 ? t('locks.expiring_one') : t('locks.expiring_many'))
+                                .replace('{count}', String(expiring.length))
+                                .replace('{minutes}', String(warningMinutes))}
+                        </AlertTitle>
+                        <AlertDescription>{t('locks.expiring_hint')}</AlertDescription>
+                    </Alert>
+                )}
 
-            {expiring.length > 0 && (
-                <div
-                    role="alert"
-                    className="mb-4 rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
-                >
-                    {expiring.length === 1 ? 'One lock expires' : `${expiring.length} locks expire`} within{' '}
-                    {warningMinutes} minutes. Finish the decision or request the lock again.
-                </div>
-            )}
+                <Card>
+                    <CardHeader>
+                        <CardTitle>{t('locks.request')}</CardTitle>
+                        <CardDescription>
+                            {t('locks.hint').replace('{office}', officeId)}{' '}
+                            {issuesLocks ? t('locks.issues_here') : t('locks.issues_upstream')}
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <form onSubmit={submit} className="grid gap-4 sm:grid-cols-[2fr_1fr_auto] sm:items-end">
+                            <div className="space-y-2">
+                                <Label htmlFor="parcel_id">{t('locks.parcel_id')}</Label>
+                                <Input
+                                    id="parcel_id"
+                                    dir="ltr"
+                                    className="font-mono text-xs"
+                                    value={data.parcel_id}
+                                    onChange={(event) => setData('parcel_id', event.target.value.trim())}
+                                />
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="case_ref">{t('locks.case_ref')}</Label>
+                                <Input
+                                    id="case_ref"
+                                    dir="ltr"
+                                    placeholder={t('locks.case_ref_placeholder')}
+                                    value={data.case_ref}
+                                    onChange={(event) => setData('case_ref', event.target.value)}
+                                />
+                            </div>
+                            <Button type="submit" disabled={processing}>
+                                {t('locks.submit')}
+                            </Button>
+                            <div className="sm:col-span-3">
+                                <FieldError message={errors.parcel_id} />
+                                <FieldError message={errors.case_ref} />
+                            </div>
+                        </form>
+                    </CardContent>
+                </Card>
 
-            <form onSubmit={submit} className="mb-6 flex flex-wrap items-start gap-2 text-sm">
-                <div>
-                    <input
-                        aria-label="Parcel ID"
-                        placeholder="Parcel ID"
-                        value={data.parcel_id}
-                        onChange={(event) => setData('parcel_id', event.target.value.trim())}
-                        className="w-80 rounded border border-zinc-300 px-2 py-1"
-                    />
-                    <FieldError message={errors.parcel_id} />
-                </div>
-                <div>
-                    <input
-                        aria-label="Case reference"
-                        placeholder="Case reference, e.g. REG-2026-0142"
-                        value={data.case_ref}
-                        onChange={(event) => setData('case_ref', event.target.value)}
-                        className="w-64 rounded border border-zinc-300 px-2 py-1"
-                    />
-                    <FieldError message={errors.case_ref} />
-                </div>
-                <button type="submit" disabled={processing} className="rounded bg-zinc-900 px-3 py-1 text-white">
-                    Request lock
-                </button>
-            </form>
-
-            {locks.length === 0 ? (
-                <p className="text-sm text-zinc-500">This office holds no parcel locks.</p>
-            ) : (
-                <table className="w-full text-left text-sm">
-                    <thead className="text-zinc-500">
-                        <tr>
-                            <th className="py-2">Parcel</th>
-                            <th>Case</th>
-                            <th>Expires</th>
-                            <th />
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {locks.map((lock) => (
-                            <tr key={lock.id} className="border-t border-zinc-200">
-                                <td className="py-2">
-                                    <div className="font-mono text-xs">{lock.parcel_id}</div>
-                                    <div className="text-zinc-500">
-                                        {lock.payam}, {lock.county}
-                                    </div>
-                                </td>
-                                <td>{lock.case_ref}</td>
-                                <td className={lock.minutes_left < warningMinutes ? 'font-medium text-amber-700' : ''}>
-                                    in {lock.minutes_left} min
-                                </td>
-                                <td className="text-right">
-                                    <Link
-                                        href={`/parcel-locks/${lock.id}`}
-                                        method="delete"
-                                        as="button"
-                                        className="text-zinc-500 underline"
-                                    >
-                                        Release
-                                    </Link>
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            )}
+                <Card>
+                    <CardHeader>
+                        <CardTitle>{t('locks.held')}</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        {locks.length === 0 ? (
+                            <p className="text-sm text-muted-foreground">{t('locks.empty')}</p>
+                        ) : (
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>{t('locks.parcel')}</TableHead>
+                                        <TableHead>{t('locks.case')}</TableHead>
+                                        <TableHead>{t('locks.expires')}</TableHead>
+                                        <TableHead>
+                                            <span className="sr-only">{t('locks.release')}</span>
+                                        </TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {locks.map((lock) => (
+                                        <TableRow key={lock.id}>
+                                            <TableCell>
+                                                <Link
+                                                    href={`/parcels/${lock.parcel_id}`}
+                                                    dir="ltr"
+                                                    className="block rtl:text-right font-mono text-xs underline-offset-4 hover:underline"
+                                                >
+                                                    {lock.parcel_id}
+                                                </Link>
+                                                <div className="text-muted-foreground">
+                                                    {lock.payam}, {lock.county}
+                                                </div>
+                                            </TableCell>
+                                            <TableCell dir="ltr" className="rtl:text-right">
+                                                {lock.case_ref}
+                                            </TableCell>
+                                            <TableCell>
+                                                <Badge
+                                                    variant={
+                                                        lock.minutes_left < warningMinutes ? 'destructive' : 'outline'
+                                                    }
+                                                    className="tabular-nums"
+                                                >
+                                                    {t('locks.minutes_left').replace(
+                                                        '{minutes}',
+                                                        String(lock.minutes_left),
+                                                    )}
+                                                </Badge>
+                                            </TableCell>
+                                            <TableCell className="text-end">
+                                                <Link
+                                                    href={`/parcel-locks/${lock.id}`}
+                                                    method="delete"
+                                                    as="button"
+                                                    className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                                                >
+                                                    {t('locks.release')}
+                                                </Link>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        )}
+                    </CardContent>
+                </Card>
+            </div>
         </AppLayout>
     );
 }
