@@ -50,11 +50,18 @@ async fn advance(officer: &User, number: &str) -> laravel::Result<Acted> {
 }
 
 async fn live_ownership(parcel_id: &str, party_ref: &str) -> laravel::Result<()> {
-    let id = laravel::str::uuid().to_string();
+    let (id, folio_id) = (laravel::str::uuid().to_string(), laravel::str::uuid().to_string());
 
     laravel::db::query!(
-        "INSERT INTO rights (id, parcel_id, party_ref, right_type, is_ownership_class)
-         VALUES (CAST({id} AS uuid), CAST({parcel_id} AS uuid), {party_ref}, 'customary_ownership', true)"
+        "INSERT INTO folios (id, number, parcel_id)
+         VALUES (CAST({folio_id} AS uuid), 'F-' || {folio_id}, CAST({parcel_id} AS uuid))"
+    )
+    .insert()
+    .await?;
+    laravel::db::query!(
+        "INSERT INTO rights (id, parcel_id, party_ref, right_type, is_ownership_class, folio_id, priority)
+         VALUES (CAST({id} AS uuid), CAST({parcel_id} AS uuid), {party_ref}, 'customary_ownership', true,
+                 CAST({folio_id} AS uuid), 1)"
     )
     .insert()
     .await?;

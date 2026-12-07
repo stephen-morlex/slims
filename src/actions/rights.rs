@@ -4,7 +4,7 @@
 use ladm_domain::{Cancellation, Restriction, RightGrant, Transfer};
 use laravel::db;
 
-use crate::actions::parcel_locks;
+use crate::actions::{folios, parcel_locks};
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Changed {
@@ -12,6 +12,8 @@ pub enum Changed {
     NoParcelLock,
     LiveOwnerExists,
     UnknownRight,
+    /// A rule about the parcel or the party refused the entry.
+    Refused(&'static str),
 }
 
 /// Whether to check the parcel lock: always, except when replaying the outcome the tier above
@@ -29,6 +31,9 @@ pub async fn grant(grant: &RightGrant, office_id: &str, locks: Locks) -> laravel
     }
 
     under_lock(&grant.parcel_id, office_id, locks, async || {
+        if let Some(refusal) = folios::party_refusal(&grant.party_ref, grant.right_type.is_ownership_class()).await? {
+            return Ok(Changed::Refused(refusal));
+        }
         insert(
             &grant.rrr_id,
             &grant.parcel_id,
@@ -51,6 +56,9 @@ pub async fn transfer(transfer: &Transfer, office_id: &str, locks: Locks) -> lar
         let Some((right_type, is_ownership_class)) = live_right(&transfer.rrr_id, &transfer.parcel_id).await? else {
             return Ok(Changed::UnknownRight);
         };
+        if let Some(refusal) = folios::party_refusal(&transfer.to_party_ref, is_ownership_class).await? {
+            return Ok(Changed::Refused(refusal));
+        }
         end(&transfer.rrr_id).await?;
 
         insert(
@@ -151,9 +159,15 @@ async fn insert(
     right_type: &str,
     is_ownership_class: bool,
 ) -> laravel::Result<Changed> {
+    let Some(folio_id) = folios::open_for(parcel_id).await? else {
+        return Ok(Changed::Refused("the parcel's folio is closed"));
+    };
+    let priority = folios::next_priority(&folio_id).await?;
+
     db::query!(
-        "INSERT INTO rights (id, parcel_id, party_ref, right_type, is_ownership_class)
-         VALUES (CAST({rrr_id} AS uuid), CAST({parcel_id} AS uuid), {party_ref}, {right_type}, {is_ownership_class})"
+        "INSERT INTO rights (id, parcel_id, party_ref, right_type, is_ownership_class, folio_id, priority)
+         VALUES (CAST({rrr_id} AS uuid), CAST({parcel_id} AS uuid), {party_ref}, {right_type}, {is_ownership_class},
+                 CAST({folio_id} AS uuid), {priority})"
     )
     .insert()
     .await?;
@@ -174,7 +188,7 @@ async fn live_right(rrr_id: &str, parcel_id: &str) -> laravel::Result<Option<(St
 }
 
 async fn end(rrr_id: &str) -> laravel::Result<()> {
-    db::query!("UPDATE rights SET status = 'ended' WHERE id = CAST({rrr_id} AS uuid)")
+    db::query!("UPDATE rights SET status = 'ended', ended_at = now() WHERE id = CAST({rrr_id} AS uuid)")
         .update()
         .await?;
 

@@ -4,9 +4,9 @@ use laravel::prelude::*;
 
 use crate::http::handlers::{
     admin_units, audit_trails, auth_sessions, case_assignments, case_decisions, case_steps, case_types, cases,
-    conflict_declarations, dashboard, decision_outcomes, devices, documents, identity_evidence, locales, login_codes,
-    map_tiles, maps, parcel_locks, parcel_searches, parcels, parties, party_members, protected_layers,
-    role_assignments, rule_sets, sync_monitor, users, welcome, zoning_plans,
+    conflict_declarations, dashboard, decision_outcomes, devices, documents, folios, identity_evidence, locales,
+    login_codes, map_tiles, maps, parcel_locks, parcel_rights, parcel_searches, parcels, parties, party_members,
+    protected_layers, role_assignments, rule_sets, sync_monitor, users, welcome, zoning_plans,
 };
 use crate::http::middleware::track_activity;
 
@@ -61,6 +61,10 @@ pub fn routes(route: &mut Router) {
 
         route.get("/parcels/{parcel}", parcels::show);
         route.post("/parcels/{parcel}/surveys", parcels::survey);
+        route.post("/parcels/{parcel}/rights", parcel_rights::store);
+
+        route.get("/folios", folios::index);
+        route.get("/folios/{folio}", folios::show);
 
         route.get("/parties", parties::index);
         route.get("/parties/new", parties::create);

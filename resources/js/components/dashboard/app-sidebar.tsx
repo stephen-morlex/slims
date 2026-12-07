@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import {
     IconActivity,
+    IconBook,
     IconDashboard,
     IconDeviceTablet,
     IconFolders,
@@ -40,6 +41,7 @@ const REGISTER: NavItem[] = [
     { href: '/dashboard', key: 'nav.dashboard', icon: IconDashboard },
     { href: '/map', key: 'nav.map', icon: IconMapSearch, needs: 'viewMap' },
     { href: '/parties', key: 'nav.parties', icon: IconUsersGroup, needs: 'handleEvidence' },
+    { href: '/folios', key: 'nav.folios', icon: IconBook, needs: 'handleEvidence' },
     { href: '/cases', key: 'nav.cases', icon: IconFolders, needs: 'handleEvidence' },
     { href: '/parcel-locks', key: 'nav.parcel_locks', icon: IconLock, needs: 'requestLocks' },
     { href: '/rule-sets', key: 'nav.rule_sets', icon: IconGavel },

@@ -114,16 +114,24 @@ async fn holders() -> laravel::Result<()> {
          FROM numbered, names
          ON CONFLICT (id) DO NOTHING;
 
-         INSERT INTO rights (id, parcel_id, party_ref, right_type, is_ownership_class)
-         SELECT md5('juba-right:' || id)::uuid, id,
-                CASE WHEN land_class <> 'public' THEN md5('juba-party:' || id)::uuid::text
+         INSERT INTO folios (number, parcel_id)
+         SELECT 'F-' || upper(substr(replace(p.id::text, '-', ''), 1, 10)), p.id
+         FROM parcels p
+         WHERE p.admin_unit_path LIKE 'ces.juba.%'
+           AND NOT EXISTS (SELECT 1 FROM folios f WHERE f.parcel_id = p.id AND f.status = 'open')
+         ON CONFLICT DO NOTHING;
+
+         INSERT INTO rights (id, parcel_id, party_ref, right_type, is_ownership_class, folio_id, priority)
+         SELECT md5('juba-right:' || p.id)::uuid, p.id,
+                CASE WHEN p.land_class <> 'public' THEN md5('juba-party:' || p.id)::uuid::text
                      ELSE md5('juba-party:' || (ARRAY['city-council', 'physical-infrastructure', 'education', 'health'])
-                              [1 + abs(hashtext(id::text)) % 4])::uuid::text END,
-                CASE land_class WHEN 'community' THEN 'customary_ownership' ELSE 'freehold' END,
-                true
-         FROM parcels
-         WHERE admin_unit_path LIKE 'ces.juba.%'
-         ON CONFLICT (id) DO NOTHING;",
+                              [1 + abs(hashtext(p.id::text)) % 4])::uuid::text END,
+                CASE p.land_class WHEN 'community' THEN 'customary_ownership' ELSE 'freehold' END,
+                true, f.id, 1
+         FROM parcels p
+         JOIN folios f ON f.parcel_id = p.id AND f.status = 'open'
+         WHERE p.admin_unit_path LIKE 'ces.juba.%'
+         ON CONFLICT DO NOTHING;",
     )
     .unprepared()
     .await?;

@@ -21,7 +21,8 @@
         "zoning": "Zoning",
         "protected_layers": "Protected layers",
         "map": "Map",
-        "case_types": "Case types"
+        "case_types": "Case types",
+        "folios": "Folios"
     },
     "language": {
         "label": "Language",
@@ -640,5 +641,67 @@
             "no_conflict_declared": "No officer who worked the case has declared a conflict of interest on it (BR-GEN-04).",
             "protected_layer_clear": "The parcel is not held for the Payam Land Council over a protected layer (BR-CAD-05)."
         }
+    },
+    "folio": {
+        "title": "Folios",
+        "hint": "One folio per parcel lists its rights and encumbrances in the order they were registered.",
+        "search": "Search by folio number, parcel ID or holder",
+        "search_button": "Search",
+        "none": "No folios match.",
+        "limit_hint": "Showing the newest {count} matches. Narrow the search to find others.",
+        "number": "Folio",
+        "parcel": "Parcel",
+        "location": "County / payam",
+        "land_class": "Land class",
+        "area": "Area",
+        "feddans": "feddans",
+        "holders": "Holders",
+        "encumbrances": "Encumbrances",
+        "status": "Status",
+        "opened_at": "Opened",
+        "closed_at": "Closed",
+        "parent": "Parent folio",
+        "statuses": {
+            "open": "Open",
+            "closed": "Closed"
+        },
+        "closed_hint": "This folio is closed. Its entries stay as a record but nothing new can be registered.",
+        "property": "Property",
+        "proprietorship": "Proprietorship",
+        "proprietorship_hint": "The live ownership right. A parcel holds only one, unless shared by co-owners.",
+        "encumbrances_hint": "Leases, easements, mortgages, caveats and court orders, in priority order.",
+        "history": "Ended entries",
+        "history_hint": "Ended entries keep their place in the priority order.",
+        "no_owner": "No live ownership right.",
+        "no_encumbrances": "No live encumbrances.",
+        "entry": "No.",
+        "right_type": "Entry",
+        "holder": "Holder",
+        "registered_at": "Registered",
+        "ended_at": "Ended",
+        "entry_statuses": {
+            "live": "Live",
+            "ended": "Ended",
+            "refused_upstream": "Refused by the state"
+        },
+        "types": {
+            "customary_ownership": "Customary ownership",
+            "freehold": "Freehold",
+            "lease": "Lease",
+            "sublease": "Sublease",
+            "usufruct": "Usufruct",
+            "easement": "Easement",
+            "mortgage": "Mortgage",
+            "caveat": "Caveat",
+            "court_order": "Court order"
+        },
+        "register": "Register an entry",
+        "register_hint": "Name the holder by party ID, national ID or registration number. Registration consumes the parcel lock.",
+        "party": "Holder",
+        "submit": "Register",
+        "lock_needed": "Your office must hold this parcel's lock before it can register.",
+        "open_folio": "Open folio",
+        "no_folio": "No folio yet. The first right registered on this parcel opens it.",
+        "audit": "Audit trail"
     }
 }
