@@ -6,11 +6,12 @@ use serde::Serialize;
 
 use crate::actions::audit::{self, Change};
 use crate::actions::rule_sets::{self, Settled};
-use crate::actions::{access, cases, coi};
+use crate::actions::{access, cases, coi, zoning};
 use crate::models::User;
 use crate::support::actor::Actor;
 
 pub const PUBLISH_RULE_SET: &str = "rule_set.publish";
+pub const ADOPT_ZONING_PLAN: &str = "zoning_plan.adopt";
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Proposed {
@@ -43,6 +44,7 @@ pub struct Decision {
 fn roles(action: &str) -> Option<(&'static [&'static str], &'static [&'static str])> {
     match action {
         PUBLISH_RULE_SET => Some((&["LC"], &["LC"])),
+        ADOPT_ZONING_PLAN => Some((&["SMA"], &["SMA"])),
         _ => cases::decision_roles(action),
     }
 }
@@ -225,6 +227,17 @@ async fn apply(decision: &Decision, approver: &User, approve: bool) -> laravel::
         }
         action if action.starts_with(cases::DECISION_PREFIX) => {
             cases::settle(&decision.subject_ref, approver, approve).await
+        }
+        ADOPT_ZONING_PLAN => {
+            let plan_id = decision
+                .subject_ref
+                .strip_prefix("zoning_plan:")
+                .ok_or_else(|| laravel::Error::msg("malformed zoning plan reference"))?;
+
+            Ok(match zoning::settle(plan_id, approve).await? {
+                zoning::Settled::Adopted | zoning::Settled::Rejected => None,
+                zoning::Settled::Refused(reason) => Some(reason),
+            })
         }
         _ => Ok(Some("this decision type is not known".into())),
     }

@@ -3,11 +3,11 @@ use laravel::http::middleware::PreventRequestForgery;
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    admin_units, audit_trails, auth_sessions, conflict_declarations, dashboard, decision_outcomes, devices, documents,
-    identity_evidence, locales, login_codes, parcel_locks, parcels, parties, party_members, role_assignments,
-    rule_sets, sync_monitor, users, welcome,
+    admin_units, audit_trails, auth_sessions, case_assignments, case_decisions, case_steps, cases,
+    conflict_declarations, dashboard, decision_outcomes, devices, documents, identity_evidence, locales, login_codes,
+    parcel_locks, parcels, parties, party_members, role_assignments, rule_sets, sync_monitor, users, welcome,
+    zoning_plans,
 };
-use crate::http::handlers::{case_assignments, case_decisions, case_steps, cases};
 use crate::http::middleware::track_activity;
 
 pub fn routes(route: &mut Router) {
@@ -64,6 +64,10 @@ pub fn routes(route: &mut Router) {
         route
             .post("/parties/{party}/identity-evidence", identity_evidence::store)
             .middleware(documents::upload_limit());
+        route.get("/zoning-plans", zoning_plans::index);
+        route.get("/zoning-plans/new", zoning_plans::create);
+        route.post("/zoning-plans", zoning_plans::store);
+        route.get("/zoning-plans/{plan}", zoning_plans::show);
 
         route.get("/documents/new", documents::create);
         route

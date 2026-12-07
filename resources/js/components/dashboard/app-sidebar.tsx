@@ -39,6 +39,7 @@ const REGISTER: NavItem[] = [
     { href: '/cases', key: 'nav.cases', icon: IconFolders, needs: 'handleEvidence' },
     { href: '/parcel-locks', key: 'nav.parcel_locks', icon: IconLock, needs: 'requestLocks' },
     { href: '/rule-sets', key: 'nav.rule_sets', icon: IconGavel },
+    { href: '/zoning-plans', key: 'nav.zoning', icon: IconMap },
 ];
 
 const ADMINISTRATION: NavItem[] = [
