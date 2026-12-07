@@ -125,7 +125,11 @@ async fn the_map_opens_on_a_chosen_parcel(app: Application) -> laravel::Result<(
         .component("Map/Show")
         .equals("focus.id", land.parcel_id.as_str())
         .equals("focus.payam", "Gemmaiza")
-        .equals("parcelsFromZoom", maps::PARCELS_FROM_ZOOM);
+        .equals("parcelsFromZoom", maps::PARCELS_FROM_ZOOM)
+        .equals(
+            "imagery.satellite",
+            "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        );
 
     Ok(())
 }

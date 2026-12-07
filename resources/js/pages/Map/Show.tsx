@@ -3,7 +3,16 @@ import { Eye, EyeOff, Search, X } from 'lucide-react';
 import { lazy, Suspense, useEffect, useState } from 'react';
 
 import AppLayout from '@/components/AppLayout';
-import { LAYER_COLOURS, LAYER_KEYS, type Bounds, type LayerKey, type MapSelection } from '@/components/map/layers';
+import {
+    BACKGROUNDS,
+    LAYER_COLOURS,
+    LAYER_KEYS,
+    type Background,
+    type Bounds,
+    type Imagery,
+    type LayerKey,
+    type MapSelection,
+} from '@/components/map/layers';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -28,6 +37,14 @@ type ParcelHit = {
     east: number;
     north: number;
 };
+
+const BACKGROUND_KEY = 'slims.map.background';
+
+/** The background the officer chose last time on this device; hybrid the first time. */
+function storedBackground(): Background {
+    const stored = typeof window === 'undefined' ? null : window.localStorage.getItem(BACKGROUND_KEY);
+    return BACKGROUNDS.find((background) => background === stored) ?? 'hybrid';
+}
 
 const boundsOf = (hit: ParcelHit): Bounds => [hit.west, hit.south, hit.east, hit.north];
 
@@ -69,15 +86,13 @@ function useParcelSearch(text: string) {
 export default function Show({
     extent,
     focus: initialFocus,
-    basemap,
-    basemapAttribution,
+    imagery,
     parcelsFromZoom,
     maxZoom,
 }: {
     extent: Bounds;
     focus: ParcelHit | null;
-    basemap: string | null;
-    basemapAttribution: string | null;
+    imagery: Imagery | null;
     parcelsFromZoom: number;
     maxZoom: number;
 }) {
@@ -95,6 +110,12 @@ export default function Show({
         initialFocus ? { layer: 'parcels', properties: initialFocus } : null,
     );
     const [zoom, setZoom] = useState(0);
+    const [background, setBackground] = useState<Background>(storedBackground);
+
+    function chooseBackground(next: Background) {
+        setBackground(next);
+        window.localStorage.setItem(BACKGROUND_KEY, next);
+    }
     const selectedParcel = selected?.layer === 'parcels' ? String(selected.properties.id) : null;
 
     function choose(hit: ParcelHit) {
@@ -153,7 +174,27 @@ export default function Show({
                         <CardHeader>
                             <CardTitle>{t('map.layers')}</CardTitle>
                         </CardHeader>
-                        <CardContent className="space-y-3">
+                        <CardContent className="space-y-1">
+                            {imagery && (
+                                <div
+                                    className="mb-3 grid grid-cols-3 gap-1 rounded-md bg-muted p-1"
+                                    role="group"
+                                    aria-label={t('map.background')}
+                                >
+                                    {BACKGROUNDS.map((option) => (
+                                        <Button
+                                            key={option}
+                                            size="sm"
+                                            variant="ghost"
+                                            aria-pressed={background === option}
+                                            className="aria-pressed:bg-background aria-pressed:shadow-sm"
+                                            onClick={() => chooseBackground(option)}
+                                        >
+                                            {t(`map.backgrounds.${option}`)}
+                                        </Button>
+                                    ))}
+                                </div>
+                            )}
                             {LAYER_KEYS.map((key) => (
                                 <Button
                                     key={key}
@@ -194,8 +235,8 @@ export default function Show({
                             extent={extent}
                             focus={focus}
                             visible={visible}
-                            basemap={basemap}
-                            basemapAttribution={basemapAttribution}
+                            imagery={imagery}
+                            background={background}
                             parcelsFromZoom={parcelsFromZoom}
                             maxZoom={maxZoom}
                             dir={locale.dir}

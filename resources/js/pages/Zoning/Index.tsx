@@ -5,6 +5,7 @@ import AppLayout from '@/components/AppLayout';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import type { Imagery } from '@/components/map/layers';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -30,6 +31,7 @@ export default function Index({
     check,
     zoning,
     parcelOnMap,
+    imagery,
     parcelsFromZoom,
     maxZoom,
     canPropose,
@@ -38,6 +40,7 @@ export default function Index({
     check: { parcel: string | null; on: string };
     zoning: Zoning[] | null;
     parcelOnMap: ParcelOnMap | null;
+    imagery: Imagery | null;
     parcelsFromZoom: number;
     maxZoom: number;
     canPropose: boolean;
@@ -153,8 +156,8 @@ export default function Index({
                                                 protected: false,
                                                 admin_units: true,
                                             }}
-                                            basemap={null}
-                                            basemapAttribution={null}
+                                            imagery={imagery}
+                                            background="hybrid"
                                             parcelsFromZoom={parcelsFromZoom}
                                             maxZoom={maxZoom}
                                             dir={locale.dir}

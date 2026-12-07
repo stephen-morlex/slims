@@ -78,6 +78,7 @@ pub async fn index(user: Authenticated<User>, Query(check): Query<ZoningCheck>) 
             "check" => serde_json::json!({ "parcel": check.parcel, "on": on.to_string() }),
             "zoning" => zoning,
             "parcelOnMap" => on_map,
+            "imagery" => crate::config::maps::imagery(),
             "parcelsFromZoom" => maps::PARCELS_FROM_ZOOM,
             "maxZoom" => maps::MAX_ZOOM,
             "canPropose" => access::holds(user.id, &ZONING_ROLES, None).await?,

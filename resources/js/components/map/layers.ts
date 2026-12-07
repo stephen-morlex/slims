@@ -5,6 +5,13 @@ export type LayerKey = 'parcels' | 'admin_units' | 'zoning' | 'protected';
 /** West, south, east, north. */
 export type Bounds = [number, number, number, number];
 
+/** The satellite tiles and the label tiles laid over them in the hybrid view. */
+export type Imagery = { satellite: string; labels: string[]; attribution: string };
+
+export type Background = 'plain' | 'satellite' | 'hybrid';
+
+export const BACKGROUNDS: Background[] = ['hybrid', 'satellite', 'plain'];
+
 export type MapSelection = { layer: LayerKey; properties: Record<string, string | number | boolean | null> };
 
 export const LAYER_KEYS: LayerKey[] = ['parcels', 'protected', 'zoning', 'admin_units'];

@@ -568,8 +568,7 @@
             "parcels": "Parcels",
             "admin_units": "Administrative units",
             "zoning": "Zoning",
-            "protected": "Protected layers",
-            "basemap": "Base map"
+            "protected": "Protected layers"
         },
         "parcels_zoom_hint": "Zoom in to see parcels.",
         "selected": "Selected",
@@ -598,6 +597,12 @@
         "loading": "Loading the map…",
         "no_webgl": "This browser cannot draw the map (WebGL is off or unsupported).",
         "open_full": "Open the full map",
-        "zoning_on_hint": "The map shows the zoning in force on the chosen date; the checked parcel is outlined in black."
+        "zoning_on_hint": "The map shows the zoning in force on the chosen date; the checked parcel is outlined in black.",
+        "background": "Background",
+        "backgrounds": {
+            "hybrid": "Hybrid",
+            "satellite": "Satellite",
+            "plain": "Plain"
+        }
     }
 }

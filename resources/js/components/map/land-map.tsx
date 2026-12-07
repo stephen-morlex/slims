@@ -2,8 +2,10 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 
 import {
     AttributionControl,
+    FullscreenControl,
     Map as MapLibreMap,
     NavigationControl,
+    Popup,
     ScaleControl,
     setWorkerUrl,
     type ExpressionSpecification,
@@ -18,7 +20,9 @@ import { useEffect, useRef, useState } from 'react';
 import {
     LAND_USE_COLOURS,
     LAYER_COLOURS,
+    type Background,
     type Bounds,
+    type Imagery,
     type LayerKey,
     type MapSelection,
 } from '@/components/map/layers';
@@ -79,14 +83,21 @@ function style(props: LandMapProps): StyleSpecification {
         { id: 'background', type: 'background', paint: { 'background-color': '#f5f5f0' } },
     ];
 
-    if (props.basemap) {
-        sources.basemap = {
+    const onImagery = props.imagery !== null && props.background !== 'plain';
+    if (props.imagery) {
+        sources.satellite = {
             type: 'raster',
-            tiles: [props.basemap],
+            tiles: [props.imagery.satellite],
             tileSize: 256,
-            attribution: props.basemapAttribution ?? undefined,
+            maxzoom: 19,
+            attribution: props.imagery.attribution,
         };
-        layers.push({ id: 'basemap', type: 'raster', source: 'basemap' });
+        layers.push({
+            id: 'satellite',
+            type: 'raster',
+            source: 'satellite',
+            layout: { visibility: onImagery ? 'visible' : 'none' },
+        });
     }
 
     layers.push(
@@ -200,7 +211,60 @@ function style(props: LandMapProps): StyleSpecification {
         },
     );
 
-    return { version: 8, sources, layers };
+    props.imagery?.labels.forEach((url, index) => {
+        sources[`labels-${index}`] = { type: 'raster', tiles: [url], tileSize: 256, maxzoom: 19 };
+        layers.push({
+            id: `labels-${index}`,
+            type: 'raster',
+            source: `labels-${index}`,
+            layout: { visibility: props.background === 'hybrid' ? 'visible' : 'none' },
+        });
+    });
+
+    const spec: StyleSpecification = { version: 8, sources, layers };
+    for (const [id, property, value] of contrast(onImagery)) {
+        const layer = layers.find((candidate) => candidate.id === id) as { paint?: Record<string, unknown> };
+        layer.paint = { ...layer.paint, [property]: value };
+    }
+
+    return spec;
+}
+
+/** Brighter outlines over imagery, where the plain map's dark blue and grey lines disappear. */
+type PaintProperty = Parameters<MapLibreMap['setPaintProperty']>[1];
+type PaintValue = Parameters<MapLibreMap['setPaintProperty']>[2];
+
+function contrast(onImagery: boolean): [string, PaintProperty, PaintValue][] {
+    return [
+        [
+            'parcels-line',
+            'line-color',
+            [
+                'case',
+                ['==', ['get', 'status'], 'in_conflict'],
+                onImagery ? '#f87171' : '#b91c1c',
+                onImagery ? '#fde047' : '#1d4ed8',
+            ],
+        ],
+        ['parcels-line', 'line-width', onImagery ? 1.75 : 1],
+        ['parcels-fill', 'fill-opacity', onImagery ? 0.1 : 0.18],
+        ['parcels-selected', 'line-color', onImagery ? '#22d3ee' : '#0f172a'],
+        ['admin-units-line', 'line-color', onImagery ? '#ffffff' : LAYER_COLOURS.admin_units],
+        ['admin-units-line-boma', 'line-color', onImagery ? '#ffffff' : LAYER_COLOURS.admin_units],
+    ];
+}
+
+/** A line naming what is under the pointer. */
+function hoverText(feature: MapGeoJSONFeature, dir: 'ltr' | 'rtl'): string {
+    const value = (key: string) => (feature.properties[key] ? String(feature.properties[key]) : '');
+    switch (feature.layer.id) {
+        case 'parcels-fill':
+            return [value('id').slice(0, 8), value('payam'), value('boma')].filter(Boolean).join(' · ');
+        case 'protected-fill':
+            return (dir === 'rtl' && value('name_ar')) || value('name');
+        default:
+            return value('label');
+    }
 }
 
 function selection(feature: MapGeoJSONFeature): MapSelection | null {
@@ -212,8 +276,8 @@ export type LandMapProps = {
     extent: Bounds;
     focus: { bounds: Bounds; key: number } | null;
     visible: Record<LayerKey, boolean>;
-    basemap: string | null;
-    basemapAttribution: string | null;
+    imagery: Imagery | null;
+    background: Background;
     parcelsFromZoom: number;
     maxZoom: number;
     dir: 'ltr' | 'rtl';
@@ -255,6 +319,7 @@ export default function LandMap(props: LandMapProps) {
         }
         const corner = start.dir === 'rtl' ? 'top-left' : 'top-right';
         created.addControl(new NavigationControl({ showCompass: false }), corner);
+        created.addControl(new FullscreenControl(), corner);
         created.addControl(new ScaleControl({ unit: 'metric' }), start.dir === 'rtl' ? 'bottom-right' : 'bottom-left');
         created.addControl(
             new AttributionControl({ compact: true }),
@@ -280,10 +345,24 @@ export default function LandMap(props: LandMapProps) {
             ).find(Boolean);
             latest.current.onSelect(picked ? selection(picked) : null);
         });
-        for (const id of ['parcels-fill', 'protected-fill', 'zoning-fill']) {
-            created.on('mouseenter', id, () => (created.getCanvas().style.cursor = 'pointer'));
-            created.on('mouseleave', id, () => (created.getCanvas().style.cursor = ''));
-        }
+        const tooltip = new Popup({ closeButton: false, closeOnClick: false, offset: 12 });
+        created.on('mousemove', (event) => {
+            const layers = ['parcels-fill', 'protected-fill', 'zoning-fill'].filter(
+                (id) => created.getLayoutProperty(id, 'visibility') !== 'none',
+            );
+            const feature = created.queryRenderedFeatures(event.point, { layers })[0];
+            created.getCanvas().style.cursor = feature ? 'pointer' : '';
+            if (!feature) {
+                tooltip.remove();
+                return;
+            }
+            const text = document.createElement('div');
+            text.dir = latest.current.dir;
+            text.className = 'text-xs font-medium text-neutral-900';
+            text.textContent = hoverText(feature, latest.current.dir);
+            tooltip.setLngLat(event.lngLat).setDOMContent(text).addTo(created);
+        });
+        created.getCanvas().addEventListener('mouseleave', () => tooltip.remove());
         const observer = new ResizeObserver(() => created.resize());
         observer.observe(container.current);
         map.current = created;
@@ -305,6 +384,25 @@ export default function LandMap(props: LandMapProps) {
             }
         }
     }, [ready, props.visible]);
+
+    useEffect(() => {
+        const current = map.current;
+        if (!ready || !current || !props.imagery) {
+            return;
+        }
+        const onImagery = props.background !== 'plain';
+        current.setLayoutProperty('satellite', 'visibility', onImagery ? 'visible' : 'none');
+        props.imagery.labels.forEach((_, index) =>
+            current.setLayoutProperty(
+                `labels-${index}`,
+                'visibility',
+                props.background === 'hybrid' ? 'visible' : 'none',
+            ),
+        );
+        for (const [id, property, value] of contrast(onImagery)) {
+            current.setPaintProperty(id, property, value);
+        }
+    }, [ready, props.background, props.imagery]);
 
     useEffect(() => {
         if (ready && map.current) {

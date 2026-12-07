@@ -20,15 +20,13 @@ pub async fn show(user: Authenticated<User>, Query(focus): Query<MapFocus>) -> l
         Some(parcel) => maps::find_parcel(parcel).await?,
         None => None,
     };
-    let settings = config::maps::maps();
 
     Ok(inertia::render(
         "Map/Show",
         props! {
             "extent" => maps::extent().await?,
             "focus" => focus,
-            "basemap" => settings.basemap_url,
-            "basemapAttribution" => settings.basemap_attribution,
+            "imagery" => config::maps::imagery(),
             "parcelsFromZoom" => maps::PARCELS_FROM_ZOOM,
             "maxZoom" => maps::MAX_ZOOM,
         },
