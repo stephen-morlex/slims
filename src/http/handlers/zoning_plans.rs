@@ -5,8 +5,8 @@ use laravel::time::civil::Date;
 use laravel::validation::{ValidRequest, invalid};
 use serde::Serialize;
 
-use crate::actions::access;
 use crate::actions::zoning::{self, NewPlan, Proposal};
+use crate::actions::{access, maps};
 use crate::models::User;
 use crate::support::actor::Actor;
 
@@ -66,6 +66,10 @@ pub async fn index(user: Authenticated<User>, Query(check): Query<ZoningCheck>) 
         Some(parcel) => Some(zoning::for_parcel(parcel, on).await?),
         None => None,
     };
+    let on_map = match &check.parcel {
+        Some(parcel) if access::views_map(&user).await? => maps::find_parcel(parcel).await?,
+        _ => None,
+    };
 
     Ok(inertia::render(
         "Zoning/Index",
@@ -73,6 +77,10 @@ pub async fn index(user: Authenticated<User>, Query(check): Query<ZoningCheck>) 
             "plans" => zoning::all().await?,
             "check" => serde_json::json!({ "parcel": check.parcel, "on": on.to_string() }),
             "zoning" => zoning,
+            "parcelOnMap" => on_map,
+            "imagery" => crate::config::maps::imagery(),
+            "parcelsFromZoom" => maps::PARCELS_FROM_ZOOM,
+            "maxZoom" => maps::MAX_ZOOM,
             "canPropose" => access::holds(user.id, &ZONING_ROLES, None).await?,
         },
     ))

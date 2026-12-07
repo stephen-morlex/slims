@@ -75,6 +75,11 @@ pub async fn is_admin(user: &User) -> laravel::Result<bool> {
     holds(user.id, &["ADM"], None).await
 }
 
+/// Officers, auditors and administrators may open the map viewer (B3.9).
+pub async fn views_map(user: &User) -> laravel::Result<bool> {
+    Ok(reads_evidence(user).await? || is_admin(user).await?)
+}
+
 pub async fn is_auditor(user: &User) -> laravel::Result<bool> {
     holds(user.id, &["AUD"], None).await
 }

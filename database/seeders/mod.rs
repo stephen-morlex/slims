@@ -1,3 +1,6 @@
+mod juba;
+
+pub use juba::juba;
 use laravel::db::{self, seeder};
 use laravel::model::create;
 
@@ -7,6 +10,7 @@ use crate::models::User;
 pub async fn database() -> laravel::Result<()> {
     admin_units().await?;
     crate::actions::admin_units::import(include_str!("../fixtures/terekeka.geojson")).await?;
+    juba().await?;
 
     let admin = create!(User::factory() {
         name: "Test Administrator",

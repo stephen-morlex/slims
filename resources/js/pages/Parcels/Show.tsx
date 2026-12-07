@@ -1,7 +1,9 @@
+import { Link } from '@inertiajs/react';
 import { lazy, Suspense } from 'react';
 
 import AppLayout from '@/components/AppLayout';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -93,11 +95,16 @@ export default function Show({
         <AppLayout title={`${t('parcel.title')} ${parcel.id.slice(0, 8)}`}>
             <div className="space-y-6">
                 <Card>
-                    <CardHeader>
-                        <CardTitle>{t('parcel.details')}</CardTitle>
-                        <CardDescription dir="ltr" className="text-start font-mono text-xs">
-                            {parcel.id}
-                        </CardDescription>
+                    <CardHeader className="flex flex-row items-start justify-between gap-4">
+                        <div className="space-y-1.5">
+                            <CardTitle>{t('parcel.details')}</CardTitle>
+                            <CardDescription dir="ltr" className="text-start font-mono text-xs">
+                                {parcel.id}
+                            </CardDescription>
+                        </div>
+                        <Button variant="outline" size="sm" render={<Link href={`/map?parcel=${parcel.id}`} />}>
+                            {t('map.view_on_map')}
+                        </Button>
                     </CardHeader>
                     <CardContent className="flex flex-col gap-6 sm:flex-row">
                         <Outlines versions={versions} />
