@@ -14,7 +14,8 @@
         "dashboard": "Dashboard",
         "work": "Register",
         "admin": "Administration",
-        "account": "Signed in as"
+        "account": "Signed in as",
+        "cases": "Cases"
     },
     "language": {
         "label": "Language",
@@ -132,6 +133,68 @@
             "handheld_gps": "Handheld GPS",
             "imagery": "Traced from imagery",
             "precise": "Precise survey"
+        }
+    },
+    "cases": {
+        "title": "Cases",
+        "hint": "Every procedure is a case: it moves through its steps, each held by an officer against a deadline, and closes only when a second officer confirms the decision.",
+        "empty": "There are no cases in your jurisdictions.",
+        "number": "Case",
+        "type": "Type",
+        "jurisdiction": "Jurisdiction",
+        "step": "Step",
+        "assignee": "Held by",
+        "unassigned": "Unassigned",
+        "due": "Due",
+        "overdue": "Overdue",
+        "status": "Status",
+        "open_case": "Open a case",
+        "parcel": "Parcel ID (optional)",
+        "applicant": "Applicant reference (optional)",
+        "summary": "Summary",
+        "open": "Open case",
+        "rule_set": "Rule set version",
+        "opened": "Opened",
+        "steps": "Steps",
+        "entered": "Entered",
+        "completed": "Completed by",
+        "note": "Note",
+        "in_progress": "In progress",
+        "assign": "Assign",
+        "assign_to": "Assign the case to",
+        "complete_step": "Complete this step",
+        "complete": "Complete step",
+        "decision": "Decision",
+        "propose": "Propose a decision",
+        "propose_submit": "Propose",
+        "reasons": "Reasons",
+        "pending": "Awaiting confirmation by a second officer",
+        "proposed_by": "Proposed by",
+        "confirm": "Confirm",
+        "reject": "Reject",
+        "decide": "Decide",
+        "decided_by": "Decided by",
+        "conflicted": "You declared a conflict of interest on this case, so you can only read it.",
+        "declare": "Declare a conflict of interest",
+        "declare_reason": "Why you cannot act on this case",
+        "declare_submit": "Declare",
+        "statuses": {
+            "open": "Open",
+            "closed": "Closed"
+        },
+        "outcomes": {
+            "granted": "Granted",
+            "refused": "Refused"
+        },
+        "types": {
+            "sporadic_registration": "Sporadic registration",
+            "spatial_conflict": "Spatial conflict"
+        },
+        "step_names": {
+            "intake": "Intake",
+            "verification": "Verification",
+            "review": "Review",
+            "decision": "Decision"
         }
     }
 }

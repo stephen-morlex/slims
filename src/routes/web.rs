@@ -6,6 +6,7 @@ use crate::http::handlers::{
     audit_trails, auth_sessions, conflict_declarations, dashboard, decision_outcomes, devices, documents, locales,
     login_codes, parcel_locks, parcels, role_assignments, rule_sets, sync_monitor, users, welcome,
 };
+use crate::http::handlers::{case_assignments, case_decisions, case_steps, cases};
 use crate::http::middleware::track_activity;
 
 pub fn routes(route: &mut Router) {
@@ -27,6 +28,12 @@ pub fn routes(route: &mut Router) {
         route.post("/users/{user}/role-assignments", role_assignments::store);
         route.delete("/role-assignments/{assignment}", role_assignments::destroy);
 
+        route.get("/cases", cases::index);
+        route.post("/cases", cases::store);
+        route.get("/cases/{case}", cases::show);
+        route.post("/cases/{case}/assignment", case_assignments::store);
+        route.post("/cases/{case}/steps", case_steps::store);
+        route.post("/cases/{case}/decisions", case_decisions::store);
         route.post("/cases/{case}/conflict-declarations", conflict_declarations::store);
 
         route.get("/rule-sets", rule_sets::index);

@@ -6,7 +6,7 @@ use serde::Serialize;
 
 use crate::actions::audit::{self, Change};
 use crate::actions::rule_sets::{self, Settled};
-use crate::actions::{access, coi};
+use crate::actions::{access, cases, coi};
 use crate::models::User;
 use crate::support::actor::Actor;
 
@@ -43,7 +43,7 @@ pub struct Decision {
 fn roles(action: &str) -> Option<(&'static [&'static str], &'static [&'static str])> {
     match action {
         PUBLISH_RULE_SET => Some((&["LC"], &["LC"])),
-        _ => None,
+        _ => cases::decision_roles(action),
     }
 }
 
@@ -123,7 +123,7 @@ pub async fn decide(
             return Ok(Decided::Refused("this decision has already been made".into()));
         }
 
-        if let Some(refused) = apply(&decision, approve).await? {
+        if let Some(refused) = apply(&decision, approver, approve).await? {
             return Ok(Decided::Refused(refused));
         }
 
@@ -209,7 +209,7 @@ async fn refusal(approver: &User, decision: &Decision, reasons: &str) -> laravel
 }
 
 /// Carries out what the decision decides; returns why it cannot, if it cannot.
-async fn apply(decision: &Decision, approve: bool) -> laravel::Result<Option<String>> {
+async fn apply(decision: &Decision, approver: &User, approve: bool) -> laravel::Result<Option<String>> {
     match decision.action.as_str() {
         PUBLISH_RULE_SET => {
             let rule_set_id: i64 = decision
@@ -222,6 +222,9 @@ async fn apply(decision: &Decision, approve: bool) -> laravel::Result<Option<Str
                 Settled::Published | Settled::Rejected => None,
                 Settled::Refused(reason) => Some(reason),
             })
+        }
+        action if action.starts_with(cases::DECISION_PREFIX) => {
+            cases::settle(&decision.subject_ref, approver, approve).await
         }
         _ => Ok(Some("this decision type is not known".into())),
     }
