@@ -8,6 +8,7 @@ import {
     IconInnerShadowTop,
     IconLock,
     IconMap,
+    IconMapSearch,
     IconShieldCheck,
     IconUsers,
     IconUsersGroup,
@@ -28,7 +29,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useI18n } from '@/lib/i18n';
 
-export type Permission = 'administer' | 'handleEvidence' | 'requestLocks';
+export type Permission = 'administer' | 'handleEvidence' | 'requestLocks' | 'viewMap';
 
 export type Permissions = Record<Permission, boolean>;
 
@@ -36,6 +37,7 @@ export type NavItem = { href: string; key: string; icon: Icon; needs?: Permissio
 
 const REGISTER: NavItem[] = [
     { href: '/dashboard', key: 'nav.dashboard', icon: IconDashboard },
+    { href: '/map', key: 'nav.map', icon: IconMapSearch, needs: 'viewMap' },
     { href: '/parties', key: 'nav.parties', icon: IconUsersGroup, needs: 'handleEvidence' },
     { href: '/cases', key: 'nav.cases', icon: IconFolders, needs: 'handleEvidence' },
     { href: '/parcel-locks', key: 'nav.parcel_locks', icon: IconLock, needs: 'requestLocks' },

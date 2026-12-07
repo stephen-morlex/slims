@@ -158,7 +158,7 @@ Gate: pilot parcels load from the field, overlaps open conflict cases, protected
 | B3.6 | Zoning layers and land-use plans with effective dates |  | Done |
 | B3.7 | Protected layers: stock routes, water points, forests, shrines, with blocking rules. Each layer is `block` (the parcel is refused) or `escalate` (recorded in conflict and held for the PLC); stock routes, water points and grazing areas escalate by default, forests and shrines block. `protected-layers:import file.geojson` loads them; administrators and PLC members see the layers and open cases on the Protected layers page. See `docs/b3.7-protected-layers.md` |  | Done (sample Gemmaiza layers only; PLC resolution comes with B3.5 and B5.1) |
 | B3.8 | Subdivision and amalgamation with parent and child folios | B3.3, B4.3 | To do |
-| B3.9 | Map viewer (MapLibre + Martin tiles) inside Inertia pages, with layers and parcel search | B3.4 | To do |
+| B3.9 | Map viewer (MapLibre) inside Inertia pages, with layers and parcel search. The app cuts the vector tiles itself from PostGIS (`/map/tiles/{layer}/{z}/{x}/{y}`), so no tile server is installed; Martin can serve the same URLs later. Parcels, admin units, zoning and protected layers can each be turned on or off; parcels are found by ID or place name in English or Arabic. MapLibre loads after the page has painted, so the page stays inside the 200 KB budget. See `docs/b3.9-map-viewer.md` | B3.4 | Done (no base map unless `MAP_BASEMAP_URL` is set) |
 | B3.10 | Base imagery packaging for offline field use |  | To do |
 
 ### Phase 4: Parties and registry

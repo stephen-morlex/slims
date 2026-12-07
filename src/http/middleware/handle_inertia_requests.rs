@@ -37,6 +37,7 @@ async fn permissions(user: &crate::models::User) -> laravel::Result<serde_json::
         "administer": access::is_admin(user).await?,
         "handleEvidence": access::handles_evidence(user).await?,
         "requestLocks": access::requests_locks(user).await?,
+        "viewMap": access::views_map(user).await?,
     }))
 }
 

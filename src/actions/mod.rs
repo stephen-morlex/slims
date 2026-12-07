@@ -12,6 +12,7 @@ pub mod documents;
 pub mod downstream;
 pub mod forwarding;
 pub mod login_codes;
+pub mod maps;
 pub mod monitoring;
 pub mod parcel_locks;
 pub mod parcels;
