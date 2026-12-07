@@ -7,38 +7,11 @@ use laravel::db;
 use serde::Serialize;
 
 use crate::actions::audit::{self, Change};
+use crate::actions::case_types::{self, CaseType, StepDefinition, Subject, roles};
 use crate::actions::decisions::{self, Proposed};
 use crate::actions::{access, coi, rule_sets};
 use crate::models::User;
 use crate::support::actor::Actor;
-
-/// A kind of case: its steps in order, who works it and who confirms its decision. These move to
-/// data with the case type definitions of B5.2.
-#[derive(Debug, Serialize)]
-pub struct CaseType {
-    pub code: &'static str,
-    pub steps: &'static [&'static str],
-    pub officers: &'static [&'static str],
-    pub approvers: &'static [&'static str],
-    pub step_days: i32,
-}
-
-pub static CASE_TYPES: [CaseType; 2] = [
-    CaseType {
-        code: "sporadic_registration",
-        steps: &["intake", "verification", "decision"],
-        officers: &["CLA", "REG"],
-        approvers: &["REG"],
-        step_days: 30,
-    },
-    CaseType {
-        code: "spatial_conflict",
-        steps: &["review", "decision"],
-        officers: &["SUR"],
-        approvers: &["SUR"],
-        step_days: 14,
-    },
-];
 
 /// Decisions on a case are named `case.<type>`, so the decision rules find the case type's roles.
 pub const DECISION_PREFIX: &str = "case.";
@@ -64,6 +37,7 @@ pub struct Case {
     pub id: String,
     pub number: String,
     pub case_type: String,
+    pub case_type_version: i32,
     pub jurisdiction_path: String,
     pub parcel_id: Option<String>,
     pub applicant_ref: Option<String>,
@@ -98,6 +72,8 @@ pub struct Step {
     pub completed_by_name: Option<String>,
     pub completed_at: Option<String>,
     pub note: Option<String>,
+    pub guard_outcomes: Option<String>,
+    pub rule_set_version: Option<i32>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, db::FromRow)]
@@ -106,19 +82,26 @@ pub struct Candidate {
     pub name: String,
 }
 
-pub fn case_type(code: &str) -> Option<&'static CaseType> {
-    CASE_TYPES.iter().find(|case_type| case_type.code == code)
+/// The case type version a case follows.
+pub async fn case_type(case: &Case) -> laravel::Result<CaseType> {
+    Ok(case_types::find(&case.case_type, case.case_type_version)
+        .await?
+        .expect("a case's type version exists"))
 }
 
 /// The proposing and confirming roles of a case decision, for the two-person rule.
-pub fn decision_roles(action: &str) -> Option<(&'static [&'static str], &'static [&'static str])> {
-    let case_type = case_type(action.strip_prefix(DECISION_PREFIX)?)?;
+pub async fn decision_roles(action: &str) -> laravel::Result<Option<(Vec<String>, Vec<String>)>> {
+    let Some(code) = action.strip_prefix(DECISION_PREFIX) else {
+        return Ok(None);
+    };
 
-    Some((case_type.officers, case_type.approvers))
+    Ok(case_types::latest(code)
+        .await?
+        .map(|case_type| (case_type.officers, case_type.approvers)))
 }
 
 pub async fn open(officer: &User, actor: &Actor, case: NewCase<'_>) -> laravel::Result<Acted> {
-    let Some(case_type) = case_type(case.case_type) else {
+    let Some(case_type) = case_types::latest(case.case_type).await? else {
         return Ok(Acted::Refused("there is no such case type".into()));
     };
     let jurisdiction = case.jurisdiction_path;
@@ -128,7 +111,7 @@ pub async fn open(officer: &User, actor: &Actor, case: NewCase<'_>) -> laravel::
     if !unit_exists.unwrap_or(false) {
         return Ok(Acted::Refused("there is no such administrative unit".into()));
     }
-    if !access::holds(officer.id, case_type.officers, Some(jurisdiction)).await? {
+    if !access::holds(officer.id, &roles(&case_type.officers), Some(jurisdiction)).await? {
         return Ok(Acted::Refused(
             "you do not hold a role that may open this case here".into(),
         ));
@@ -148,8 +131,9 @@ pub async fn open(officer: &User, actor: &Actor, case: NewCase<'_>) -> laravel::
 
     db::transaction(async |_| {
         let (id, now, opened_by) = (laravel::str::uuid().to_string(), laravel::now().timestamp(), officer.id as i64);
-        let first_step = case_type.steps[0];
-        let days = case_type.step_days;
+        let first_step = case_type.first_step().step.as_str();
+        let days = case_type.first_step().deadline_days;
+        let type_version = case_type.version;
         let serial = db::query!(
             "SELECT to_char(CAST({now} AS timestamptz) AT TIME ZONE 'UTC', 'YYYY') || '-'
                     || lpad(nextval('case_numbers')::text, 5, '0')"
@@ -159,12 +143,13 @@ pub async fn open(officer: &User, actor: &Actor, case: NewCase<'_>) -> laravel::
         .expect("case serial");
         let number = format!("{}-{serial}", actor.office_id.to_uppercase());
         let (case_type_code, parcel_id, applicant_ref, summary) =
-            (case_type.code, case.parcel_id, case.applicant_ref, case.summary);
+            (case_type.code.as_str(), case.parcel_id, case.applicant_ref, case.summary);
 
         db::query!(
-            "INSERT INTO cases (id, number, case_type, jurisdiction_path, parcel_id, applicant_ref, summary,
-                                current_step, due_at, rule_set_version, opened_by, opened_at)
-             VALUES (CAST({id} AS uuid), {number}, {case_type_code}, {jurisdiction}, CAST({parcel_id} AS uuid),
+            "INSERT INTO cases (id, number, case_type, case_type_version, jurisdiction_path, parcel_id, applicant_ref,
+                                summary, current_step, due_at, rule_set_version, opened_by, opened_at)
+             VALUES (CAST({id} AS uuid), {number}, {case_type_code}, {type_version}, {jurisdiction},
+                     CAST({parcel_id} AS uuid),
                      {applicant_ref}, {summary}, {first_step}, CAST({now} AS timestamptz) + make_interval(days => {days}),
                      {rule_set_version}, {opened_by}, {now})"
         )
@@ -173,7 +158,7 @@ pub async fn open(officer: &User, actor: &Actor, case: NewCase<'_>) -> laravel::
         enter_step(&id, first_step, None, days).await?;
 
         let after = serde_json::json!({
-            "number": number, "type": case_type.code, "jurisdiction": jurisdiction,
+            "number": number, "type": case_type.code, "type_version": case_type.version, "jurisdiction": jurisdiction,
             "parcel": parcel_id, "applicant": applicant_ref, "rule_set_version": rule_set_version,
         });
         record(actor, &number, "opened", after, Some(summary)).await?;
@@ -187,7 +172,7 @@ pub async fn find(number: &str) -> laravel::Result<Option<Case>> {
     let now = laravel::now().timestamp();
 
     db::query!(
-        "SELECT c.id::text AS id, c.number, c.case_type, c.jurisdiction_path, c.parcel_id::text AS parcel_id,
+        "SELECT c.id::text AS id, c.number, c.case_type, c.case_type_version, c.jurisdiction_path, c.parcel_id::text AS parcel_id,
                 c.applicant_ref, c.summary, c.status, c.current_step, c.assignee_id, assignee.name AS assignee_name,
                 to_char(c.due_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') AS due_at,
                 (c.status = 'open' AND c.due_at < {now}) AS overdue,
@@ -248,12 +233,10 @@ fn covers(held: &[access::Assignment], jurisdiction: &str) -> bool {
 
 /// An officer of the case type's roles there who has not declared a conflict on it.
 pub async fn works_on(user: &User, case: &Case) -> laravel::Result<bool> {
-    let Some(case_type) = case_type(&case.case_type) else {
-        return Ok(false);
-    };
+    let case_type = case_type(case).await?;
 
     Ok(
-        access::holds(user.id, case_type.officers, Some(&case.jurisdiction_path)).await?
+        access::holds(user.id, &roles(&case_type.officers), Some(&case.jurisdiction_path)).await?
             && !coi::is_conflicted(user.id, &case.number).await?,
     )
 }
@@ -265,7 +248,8 @@ pub async fn steps(case: &Case) -> laravel::Result<Vec<Step>> {
         "SELECT s.step, assignee.name AS assignee_name, completer.name AS completed_by_name, s.note,
                 to_char(s.entered_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') AS entered_at,
                 to_char(s.due_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') AS due_at,
-                to_char(s.completed_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') AS completed_at
+                to_char(s.completed_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') AS completed_at,
+                s.guard_outcomes::text AS guard_outcomes, s.rule_set_version
          FROM case_steps s
          LEFT JOIN users assignee ON assignee.id = s.assignee_id
          LEFT JOIN users completer ON completer.id = s.completed_by
@@ -277,9 +261,7 @@ pub async fn steps(case: &Case) -> laravel::Result<Vec<Step>> {
 
 /// Officers who could hold the case: case officers or approvers there, not conflicted on it.
 pub async fn candidates(case: &Case) -> laravel::Result<Vec<Candidate>> {
-    let Some(case_type) = case_type(&case.case_type) else {
-        return Ok(Vec::new());
-    };
+    let case_type = case_type(case).await?;
     let users: Vec<Candidate> = db::query!(
         "SELECT DISTINCT u.id, u.name FROM users u JOIN role_assignments a ON a.user_id = u.id
          WHERE a.revoked_at IS NULL AND u.disabled_at IS NULL ORDER BY u.name, u.id"
@@ -289,7 +271,7 @@ pub async fn candidates(case: &Case) -> laravel::Result<Vec<Candidate>> {
 
     let mut eligible = Vec::new();
     for user in users {
-        if may_hold(user.id as u64, case_type, case).await? {
+        if may_hold(user.id as u64, &case_type, case).await? {
             eligible.push(user);
         }
     }
@@ -301,14 +283,14 @@ pub async fn assign(officer: &User, actor: &Actor, number: &str, assignee_id: u6
     let Some(case) = find(number).await? else {
         return Ok(Acted::Refused("there is no such case".into()));
     };
-    let case_type = case_type(&case.case_type).expect("known case type");
+    let case_type = case_type(&case).await?;
     if case.status != "open" {
         return Ok(Acted::Refused("this case is closed".into()));
     }
     if !works_on(officer, &case).await? {
         return Ok(Acted::Refused("you may not work on this case".into()));
     }
-    if !may_hold(assignee_id, case_type, &case).await? {
+    if !may_hold(assignee_id, &case_type, &case).await? {
         return Ok(Acted::Refused(
             "the officer does not hold a role for this case here, or declared a conflict on it".into(),
         ));
@@ -339,14 +321,21 @@ pub async fn advance(officer: &User, actor: &Actor, number: &str, note: &str) ->
     let Some(case) = find(number).await? else {
         return Ok(Acted::Refused("there is no such case".into()));
     };
-    let case_type = case_type(&case.case_type).expect("known case type");
-    if let Some(refusal) = step_refusal(officer, &case).await? {
+    let case_type = case_type(&case).await?;
+    let current = case_type
+        .step(&case.current_step)
+        .expect("the case's step is in its type");
+    if let Some(refusal) = step_refusal(officer, &case, current).await? {
         return Ok(Acted::Refused(refusal));
     }
-    let position = case_type.steps.iter().position(|step| *step == case.current_step);
-    let Some(&next) = position.and_then(|position| case_type.steps.get(position + 1)) else {
+    let Some(next) = case_type.step_after(&case.current_step) else {
         return Ok(Acted::Refused("the last step closes only with a decision".into()));
     };
+    if let Some(refusal) = guard_refusal(officer, &case, current).await? {
+        return Ok(Acted::Refused(refusal));
+    }
+    let next = next.step.as_str();
+    let days = case_type.step(next).expect("next step").deadline_days;
 
     db::transaction(async |_| {
         let case_id = &case.id;
@@ -361,7 +350,6 @@ pub async fn advance(officer: &User, actor: &Actor, number: &str, note: &str) ->
 
         complete_step(case_id, officer.id, Some(note)).await?;
         let assignee = case.assignee_id;
-        let days = case_type.step_days;
         let now = laravel::now().timestamp();
         db::query!(
             "UPDATE cases SET current_step = {next}, due_at = CAST({now} AS timestamptz) + make_interval(days => {days})
@@ -390,20 +378,26 @@ pub async fn propose(
     let Some(case) = find(number).await? else {
         return Ok(Acted::Refused("there is no such case".into()));
     };
-    let case_type = case_type(&case.case_type).expect("known case type");
+    let case_type = case_type(&case).await?;
+    let current = case_type
+        .step(&case.current_step)
+        .expect("the case's step is in its type");
     if !OUTCOMES.contains(&outcome) {
         return Ok(Acted::Refused("choose to grant or refuse".into()));
     }
-    if let Some(refusal) = step_refusal(officer, &case).await? {
+    if let Some(refusal) = step_refusal(officer, &case, current).await? {
         return Ok(Acted::Refused(refusal));
     }
-    if case_type.steps.last() != Some(&case.current_step.as_str()) {
+    if !case_type.is_last(&case.current_step) {
         return Ok(Acted::Refused("the case has not reached its decision step".into()));
     }
     if case.decision_id.is_some() {
         return Ok(Acted::Refused(
             "a decision on this case is already awaiting confirmation".into(),
         ));
+    }
+    if let Some(refusal) = guard_refusal(officer, &case, current).await? {
+        return Ok(Acted::Refused(refusal));
     }
 
     db::transaction(async |_| {
@@ -471,13 +465,15 @@ pub async fn settle(number: &str, approver: &User, approve: bool) -> laravel::Re
     Ok(None)
 }
 
-async fn step_refusal(officer: &User, case: &Case) -> laravel::Result<Option<String>> {
+async fn step_refusal(officer: &User, case: &Case, step: &StepDefinition) -> laravel::Result<Option<String>> {
     let refusal = if case.status != "open" {
         Some("this case is closed")
     } else if !works_on(officer, case).await? {
         Some("you may not work on this case")
     } else if case.assignee_id.is_some_and(|assignee| assignee != officer.id as i64) {
         Some("only the officer holding the case may complete its step")
+    } else if !access::holds(officer.id, &roles(&step.roles), Some(&case.jurisdiction_path)).await? {
+        Some("you do not hold a role that may close this step")
     } else {
         None
     };
@@ -485,11 +481,22 @@ async fn step_refusal(officer: &User, case: &Case) -> laravel::Result<Option<Str
     Ok(refusal.map(String::from))
 }
 
-async fn may_hold(user_id: u64, case_type: &CaseType, case: &Case) -> laravel::Result<bool> {
-    let roles: Vec<&str> = case_type.officers.iter().chain(case_type.approvers).copied().collect();
+/// Runs the step's land-rules guards, recording their outcomes on the step; the first failure refuses it.
+async fn guard_refusal(officer: &User, case: &Case, step: &StepDefinition) -> laravel::Result<Option<String>> {
+    let subject = Subject {
+        case_id: &case.id,
+        number: &case.number,
+        parcel_id: case.parcel_id.as_deref(),
+    };
 
-    Ok(access::holds(user_id, &roles, Some(&case.jurisdiction_path)).await?
-        && !coi::is_conflicted(user_id, &case.number).await?)
+    Ok(case_types::check(step, &subject, officer.id).await?.refusal())
+}
+
+async fn may_hold(user_id: u64, case_type: &CaseType, case: &Case) -> laravel::Result<bool> {
+    Ok(
+        access::holds(user_id, &case_type.case_roles(), Some(&case.jurisdiction_path)).await?
+            && !coi::is_conflicted(user_id, &case.number).await?,
+    )
 }
 
 async fn enter_step(case_id: &str, step: &str, assignee: Option<i64>, days: i32) -> laravel::Result<()> {

@@ -3,7 +3,8 @@ use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 use laravel::validation::{ValidRequest, invalid};
 
-use crate::actions::cases::{self, Acted, CASE_TYPES, NewCase};
+use crate::actions::case_types::{self, roles};
+use crate::actions::cases::{self, Acted, NewCase};
 use crate::actions::{access, coi};
 use crate::models::User;
 use crate::support::actor::Actor;
@@ -11,7 +12,7 @@ use crate::support::actor::Actor;
 #[laravel::input]
 #[validate(authenticated)]
 pub struct NewCaseInput {
-    #[validate(required, one_of("sporadic_registration", "spatial_conflict"))]
+    #[validate(required, max_length(60))]
     pub case_type: String,
     #[validate(required, max_length(200))]
     pub jurisdiction_path: String,
@@ -34,16 +35,17 @@ pub async fn index(user: Authenticated<User>) -> laravel::Result<Page> {
         })
         .collect::<laravel::Result<Vec<_>>>()?;
 
+    let case_types = case_types::current().await?;
     let mut opens = false;
-    for case_type in &CASE_TYPES {
-        opens |= access::holds(user.id, case_type.officers, None).await?;
+    for case_type in &case_types {
+        opens |= access::holds(user.id, &roles(&case_type.officers), None).await?;
     }
 
     Ok(inertia::render(
         "Cases/Index",
         props! {
             "cases" => cases::visible_to(&user).await?,
-            "caseTypes" => &CASE_TYPES,
+            "caseTypes" => case_types,
             "units" => units,
             "canOpen" => opens,
         },
@@ -83,13 +85,13 @@ pub async fn show(user: Authenticated<User>, Params(number): Params<String>) -> 
     if !cases::can_read(&user, &case).await? {
         return Err(laravel::abort(403));
     }
-    let case_type = cases::case_type(&case.case_type).expect("known case type");
+    let case_type = cases::case_type(&case).await?;
     let conflicted = coi::is_conflicted(user.id, &case.number).await?;
     let decides = case.status == "open"
         && case.decision_id.is_some()
         && case.proposed_by != Some(user.id as i64)
         && !conflicted
-        && access::holds(user.id, case_type.approvers, Some(&case.jurisdiction_path)).await?;
+        && access::holds(user.id, &roles(&case_type.approvers), Some(&case.jurisdiction_path)).await?;
 
     Ok(inertia::render(
         "Cases/Show",

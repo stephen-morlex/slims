@@ -121,7 +121,7 @@ Gate: one deployable binary per tier, CI green, users can sign in with a jurisdi
 | B1.9 | Append-only audit log of every request that changes data, signed and replicated | B1.5 | Done |
 | B1.10 | Versioned rule sets (rule\_sets, rule\_parameters) replacing env-based thresholds |  | Done |
 | B1.11 | Document store on MinIO with SHA-256 hashing and audio support |  | Done |
-| B1.12 | App shell: Inertia layout, shadcn/ui, English and Arabic, low-bandwidth asset budget |  | Partial (shell, sign-in and sync monitor on shadcn/ui in English and Arabic; older pages still to move) |
+| B1.12 | App shell: Inertia layout, shadcn/ui, English and Arabic, low-bandwidth asset budget |  | Done (every signed-in page on the shadcn/ui starter kit in English and Arabic; the public Welcome page is separate) |
 
 ### Phase 2: Sync and offline core
 
@@ -186,8 +186,8 @@ Gate: one case type runs end to end with deadlines, a consultation, a public not
 
 | ID | Item | Depends on | Status |
 | --- | --- | --- | --- |
-| B5.1 | Generic case model: type, steps, assignee, deadline, decision, decided\_by, reasons, rule set version | B1.6 | To do |
-| B5.2 | Case type definitions as data, with step guards that call land-rules checks | B5.1 | To do |
+| B5.1 | Generic case model: type, steps, assignee, deadline, decision, decided\_by, reasons, rule set version | B1.6 | Done |
+| B5.2 | Case type definitions as data, with step guards that call land-rules checks. `case_types` and `case_type_steps` hold each versioned type: steps in order, the roles that may close each, a deadline in days, and named guards. Five types are seeded: sporadic registration, transfer, allocation, spatial conflict and correction. The guard registry in the `land-rules` crate maps six names to checks: area threshold, no live owner, one live owner, two-person rule, no conflict declared, protected layers clear. A step closes only when its guards pass; each check records its outcomes and rule set version on the step, and a case keeps the type version it opened under. Administrators see the types on the Case types page. See `docs/b5.2-case-types.md` | B5.1 | Done (types are edited by migration; no editing screen yet) |
 | B5.3 | Consultations: notice, attendance by gender and role, minutes, signatures or thumbprints, objections | B5.1 | To do |
 | B5.4 | Public notices on boards, radio, SMS and portal, with objection windows | B5.1 | To do |
 | B5.5 | Objections open dispute cases and place a caveat | B5.4, B10.1 | To do |

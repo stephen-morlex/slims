@@ -6,7 +6,7 @@ use serde::Serialize;
 
 use crate::actions::audit::{self, Change};
 use crate::actions::rule_sets::{self, Settled};
-use crate::actions::{access, cases, coi, zoning};
+use crate::actions::{access, case_types, cases, coi, zoning};
 use crate::models::User;
 use crate::support::actor::Actor;
 
@@ -41,11 +41,13 @@ pub struct Decision {
 }
 
 /// Which roles may propose and which may approve each kind of decision.
-fn roles(action: &str) -> Option<(&'static [&'static str], &'static [&'static str])> {
+async fn roles(action: &str) -> laravel::Result<Option<(Vec<String>, Vec<String>)>> {
+    let fixed = |proposers: &str, approvers: &str| Some((vec![proposers.to_string()], vec![approvers.to_string()]));
+
     match action {
-        PUBLISH_RULE_SET => Some((&["LC"], &["LC"])),
-        ADOPT_ZONING_PLAN => Some((&["SMA"], &["SMA"])),
-        _ => cases::decision_roles(action),
+        PUBLISH_RULE_SET => Ok(fixed("LC", "LC")),
+        ADOPT_ZONING_PLAN => Ok(fixed("SMA", "SMA")),
+        _ => cases::decision_roles(action).await,
     }
 }
 
@@ -57,10 +59,10 @@ pub async fn propose(
     jurisdiction_path: Option<&str>,
     reasons: &str,
 ) -> laravel::Result<Proposed> {
-    let Some((proposers, _)) = roles(action) else {
+    let Some((proposers, _)) = roles(action).await? else {
         return Ok(Proposed::Refused(format!("`{action}` is not a decision type")));
     };
-    if !access::holds(proposer.id, proposers, jurisdiction_path).await? {
+    if !access::holds(proposer.id, &case_types::roles(&proposers), jurisdiction_path).await? {
         return Ok(Proposed::Refused(
             "you do not hold a role that may propose this here".into(),
         ));
@@ -189,7 +191,7 @@ pub async fn find(decision_id: &str) -> laravel::Result<Option<Decision>> {
 }
 
 async fn refusal(approver: &User, decision: &Decision, reasons: &str) -> laravel::Result<Option<String>> {
-    let Some((_, approvers)) = roles(&decision.action) else {
+    let Some((_, approvers)) = roles(&decision.action).await? else {
         return Ok(Some("this decision type is not known".into()));
     };
 
@@ -199,7 +201,13 @@ async fn refusal(approver: &User, decision: &Decision, reasons: &str) -> laravel
         Some("the officer who proposed a decision cannot also decide it")
     } else if coi::is_conflicted(approver.id, &decision.subject_ref).await? {
         Some("you declared a conflict of interest on this case")
-    } else if !access::holds(approver.id, approvers, decision.jurisdiction_path.as_deref()).await? {
+    } else if !access::holds(
+        approver.id,
+        &case_types::roles(&approvers),
+        decision.jurisdiction_path.as_deref(),
+    )
+    .await?
+    {
         Some("you do not hold a role that may decide this here")
     } else if reasons.trim().is_empty() {
         Some("a decision needs reasons")

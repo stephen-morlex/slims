@@ -4,6 +4,9 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
+mod guards;
+pub use guards::*;
+
 pub const SQUARE_METRES_PER_FEDDAN: f64 = 4_200.83;
 
 /// One dated version of the regulation parameters the rules read.
