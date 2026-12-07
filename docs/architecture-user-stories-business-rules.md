@@ -153,7 +153,7 @@ Gate: pilot parcels load from the field, overlaps open conflict cases, protected
 | B3.1 | Parcels table with land class, survey method, area, admin units and validity check |  | Done (spike) |
 | B3.2 | Overlap detection with tolerance opening spatial conflict cases |  | Done (spike) |
 | B3.3 | Parcel versions: geometry upgrade (sketch to GPS to precise) with accuracy and reason | B3.1 | Done |
-| B3.4 | Admin unit boundaries (state, county, payam, boma) and automatic assignment from geometry |  | To do |
+| B3.4 | Admin unit boundaries (state, county, payam, boma) and automatic assignment from geometry. Units carry English and Arabic names and a MultiPolygon boundary, and each sits exactly one level below its parent. `admin-units:import file.geojson` loads them. A new or resurveyed parcel is filed under the units its boundary lies in; across a border, the unit holding most of it wins and the straddle is audited; a county or payam that disagrees with the geometry is overridden and audited. Administrators see the units on the Admin units page |  | Done (sample Terekeka boundaries only; the gazetteer comes with B0.3) |
 | B3.5 | Spatial conflict case workflow for the county surveyor: resolve, adjust, escalate to dispute | B3.2, B5.1 | Partial |
 | B3.6 | Zoning layers and land-use plans with effective dates |  | To do |
 | B3.7 | Protected layers: stock routes, water points, forests, shrines, with blocking rules |  | To do |

@@ -14,7 +14,8 @@
         "dashboard": "Dashboard",
         "work": "Register",
         "admin": "Administration",
-        "account": "Signed in as"
+        "account": "Signed in as",
+        "admin_units": "Admin units"
     },
     "language": {
         "label": "Language",
@@ -132,6 +133,25 @@
             "handheld_gps": "Handheld GPS",
             "imagery": "Traced from imagery",
             "precise": "Precise survey"
+        }
+    },
+    "units": {
+        "title": "Administrative units",
+        "hint": "States, counties, payams and bomas. A parcel is filed under the units its boundary lies in.",
+        "code": "Code",
+        "name_en": "English name",
+        "name_ar": "Arabic name",
+        "parent": "Parent",
+        "boundary": "Boundary",
+        "has_boundary": "Loaded",
+        "no_boundary": "Missing",
+        "empty": "No units at this level yet.",
+        "import_hint": "Load boundaries with: laravel admin-units:import path/to/units.geojson",
+        "levels": {
+            "state": "States",
+            "county": "Counties",
+            "payam": "Payams",
+            "boma": "Bomas"
         }
     }
 }

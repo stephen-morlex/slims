@@ -6,6 +6,7 @@ use crate::models::User;
 #[seeder(default, without_events)]
 pub async fn database() -> laravel::Result<()> {
     admin_units().await?;
+    crate::actions::admin_units::import(include_str!("../fixtures/terekeka.geojson")).await?;
 
     let admin = create!(User::factory() {
         name: "Test Administrator",
