@@ -4,6 +4,7 @@ import {
     AttributionControl,
     FullscreenControl,
     Map as MapLibreMap,
+    Marker,
     NavigationControl,
     Popup,
     ScaleControl,
@@ -285,6 +286,8 @@ export type LandMapProps = {
     onSelect: (selection: MapSelection | null) => void;
     onZoom: (zoom: number) => void;
     noWebGl: string;
+    /** A point the officer searched for, marked with a pin. */
+    pin?: [number, number] | null;
     /** Show only the zoning in force on this date (YYYY-MM-DD). */
     zoningOn?: string;
 };
@@ -409,6 +412,16 @@ export default function LandMap(props: LandMapProps) {
             map.current.setFilter('parcels-selected', ['==', ['get', 'id'], props.selectedParcel ?? '']);
         }
     }, [ready, props.selectedParcel]);
+
+    useEffect(() => {
+        if (!ready || !map.current || !props.pin) {
+            return;
+        }
+        const marker = new Marker({ color: '#e11d48' }).setLngLat(props.pin).addTo(map.current);
+        return () => {
+            marker.remove();
+        };
+    }, [ready, props.pin]);
 
     useEffect(() => {
         if (props.focus && map.current) {

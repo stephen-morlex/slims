@@ -32,6 +32,8 @@ type ParcelHit = {
     payam: string;
     boma: string | null;
     area_m2: number;
+    holder: string | null;
+    distance_m: number | null;
     west: number;
     south: number;
     east: number;
@@ -51,11 +53,13 @@ const boundsOf = (hit: ParcelHit): Bounds => [hit.west, hit.south, hit.east, hit
 /** Parcels matching the search box, fetched a moment after the officer stops typing. */
 function useParcelSearch(text: string) {
     const [hits, setHits] = useState<ParcelHit[]>([]);
+    const [point, setPoint] = useState<[number, number] | null>(null);
     const [searching, setSearching] = useState(false);
 
     useEffect(() => {
         if (text.trim().length < 2) {
             setHits([]);
+            setPoint(null);
             return;
         }
         const controller = new AbortController();
@@ -66,7 +70,11 @@ function useParcelSearch(text: string) {
                     headers: { Accept: 'application/json' },
                     signal: controller.signal,
                 });
-                setHits(response.ok ? await response.json() : []);
+                const result: { point: [number, number] | null; parcels: ParcelHit[] } = response.ok
+                    ? await response.json()
+                    : { point: null, parcels: [] };
+                setHits(result.parcels);
+                setPoint(result.point);
             } catch {
                 // A newer search replaced this one...
             } finally {
@@ -80,7 +88,7 @@ function useParcelSearch(text: string) {
         };
     }, [text]);
 
-    return { hits, searching };
+    return { hits, point, searching };
 }
 
 export default function Show({
@@ -98,7 +106,7 @@ export default function Show({
 }) {
     const { t, locale } = useI18n();
     const [text, setText] = useState('');
-    const { hits, searching } = useParcelSearch(text);
+    const { hits, point, searching } = useParcelSearch(text);
     const [visible, setVisible] = useState<Record<LayerKey, boolean>>({
         parcels: true,
         protected: true,
@@ -117,6 +125,13 @@ export default function Show({
         window.localStorage.setItem(BACKGROUND_KEY, next);
     }
     const selectedParcel = selected?.layer === 'parcels' ? String(selected.properties.id) : null;
+
+    useEffect(() => {
+        if (point) {
+            const [lon, lat] = point;
+            setFocus({ bounds: [lon - 0.0015, lat - 0.0015, lon + 0.0015, lat + 0.0015], key: Date.now() });
+        }
+    }, [point]);
 
     function choose(hit: ParcelHit) {
         setFocus({ bounds: boundsOf(hit), key: Date.now() });
@@ -156,11 +171,15 @@ export default function Show({
                                                 className="h-auto w-full flex-col items-start gap-0.5 py-2 text-start"
                                                 onClick={() => choose(hit)}
                                             >
-                                                <span dir="ltr" className="font-mono text-xs">
-                                                    {hit.id.slice(0, 8)}
-                                                </span>
+                                                <span className="text-sm">{hit.holder ?? t('map.no_holder')}</span>
                                                 <span className="text-xs font-normal text-muted-foreground">
-                                                    {[hit.county, hit.payam, hit.boma].filter(Boolean).join(' / ')}
+                                                    <span dir="ltr" className="font-mono">
+                                                        {hit.id.slice(0, 8)}
+                                                    </span>
+                                                    {' · '}
+                                                    {[hit.payam, hit.boma].filter(Boolean).join(' / ')}
+                                                    {hit.distance_m !== null &&
+                                                        ` · ${Math.round(hit.distance_m).toLocaleString(locale.lang)} ${t('parcel.metres')}`}
                                                 </span>
                                             </Button>
                                         </li>
@@ -243,6 +262,7 @@ export default function Show({
                             selectedParcel={selectedParcel}
                             onSelect={setSelected}
                             onZoom={setZoom}
+                            pin={point}
                             noWebGl={t('map.no_webgl')}
                         />
                     </Suspense>
@@ -283,6 +303,7 @@ function Selection({ selection, onClear }: { selection: MapSelection | null; onC
         case 'parcels':
             title = `${t('parcel.title')} ${value('id')?.slice(0, 8)}`;
             rows.push(
+                [t('map.holder'), value('holder')],
                 [t('parcel.location'), [value('county'), value('payam'), value('boma')].filter(Boolean).join(' / ')],
                 [t('parcel.land_class'), t(`map.land_classes.${value('land_class')}`)],
                 [t('parcel.area'), area(Number(selection.properties.area_m2))],

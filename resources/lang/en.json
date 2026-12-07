@@ -560,7 +560,7 @@
     "map": {
         "title": "Map",
         "search": "Find a parcel",
-        "search_hint": "Parcel ID, county, payam or boma",
+        "search_hint": "Holder, parcel ID, place, or coordinates (4.85, 31.60)",
         "searching": "Searching…",
         "no_results": "No parcels match.",
         "layers": "Layers",
@@ -603,6 +603,8 @@
             "hybrid": "Hybrid",
             "satellite": "Satellite",
             "plain": "Plain"
-        }
+        },
+        "holder": "Holder",
+        "no_holder": "No holder registered"
     }
 }

@@ -71,6 +71,17 @@ pub struct ParcelHit {
     pub south: f64,
     pub east: f64,
     pub north: f64,
+    /// Who holds the parcel's ownership right, when one is registered.
+    pub holder: Option<String>,
+    /// How far the parcel lies from the searched point, for a search by coordinates.
+    pub distance_m: Option<f64>,
+}
+
+/// What the map search found: parcels, and the point to mark when the officer typed coordinates.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct SearchResult {
+    pub point: Option<[f64; 2]>,
+    pub parcels: Vec<ParcelHit>,
 }
 
 /// One layer's features within a tile, encoded as a Mapbox vector tile; empty when nothing falls inside.
@@ -87,6 +98,9 @@ pub async fn tile(layer: Layer, tile: Tile, zoning_on: Option<Date>) -> laravel:
                  SELECT postgis.ST_AsMVT(features, 'parcels', 4096, 'geom') FROM (
                      SELECT parcel.id::text AS id, parcel.status, parcel.land_class, parcel.county, parcel.payam,
                             parcel.boma, parcel.area_m2,
+                            (SELECT party.name FROM rights AS r JOIN parties AS party ON party.id::text = r.party_ref
+                             WHERE r.parcel_id = parcel.id AND r.status = 'live' AND r.is_ownership_class
+                             LIMIT 1) AS holder,
                             postgis.ST_AsMVTGeom(postgis.ST_Transform(parcel.boundary, 3857), bounds.tile) AS geom
                      FROM parcels AS parcel, bounds
                      WHERE parcel.boundary OPERATOR(postgis.&&) postgis.ST_Transform(bounds.tile, 4326)
@@ -159,8 +173,71 @@ fn deepest_unit_rank(z: i32) -> i32 {
     }
 }
 
-/// Parcels whose ID starts with the text, or whose county, payam or boma (in English or Arabic) contains it.
-pub async fn search_parcels(text: &str) -> laravel::Result<Vec<ParcelHit>> {
+/// Parcels near typed coordinates, or matching typed text.
+pub async fn search(text: &str) -> laravel::Result<SearchResult> {
+    if let Some([lon, lat]) = parse_point(text) {
+        return Ok(SearchResult {
+            point: Some([lon, lat]),
+            parcels: near_point(lon, lat).await?,
+        });
+    }
+
+    Ok(SearchResult {
+        point: None,
+        parcels: matching(text).await?,
+    })
+}
+
+/// Reads two numbers as a point, longitude first in the result. Typed as "latitude, longitude" (as phone maps
+/// give them) or the other way round: within South Sudan the two cannot be confused, and elsewhere latitude is
+/// taken to come first.
+pub fn parse_point(text: &str) -> Option<[f64; 2]> {
+    let numbers: Vec<f64> = text
+        .split(|c: char| !(c.is_ascii_digit() || c == '.' || c == '-'))
+        .filter(|part| !part.is_empty())
+        .map(str::parse)
+        .collect::<Result<_, _>>()
+        .ok()?;
+    let [a, b] = numbers[..] else {
+        return None;
+    };
+    if !text.contains('.') && !text.contains(',') {
+        return None;
+    }
+
+    let looks_like_lat = |value: f64| (3.0..=13.0).contains(&value);
+    let looks_like_lon = |value: f64| (23.0..=37.0).contains(&value);
+    let [lon, lat] = if looks_like_lon(a) && looks_like_lat(b) {
+        [a, b]
+    } else {
+        [b, a]
+    };
+
+    ((-180.0..=180.0).contains(&lon) && (-90.0..=90.0).contains(&lat)).then_some([lon, lat])
+}
+
+/// The parcel under the point, then the others within 200 m, nearest first.
+async fn near_point(lon: f64, lat: f64) -> laravel::Result<Vec<ParcelHit>> {
+    db::query!(
+        "SELECT parcel.id::text AS id, parcel.land_class, parcel.status, parcel.county, parcel.payam, parcel.boma,
+                parcel.area_m2, postgis.ST_XMin(parcel.boundary) AS west, postgis.ST_YMin(parcel.boundary) AS south,
+                postgis.ST_XMax(parcel.boundary) AS east, postgis.ST_YMax(parcel.boundary) AS north,
+                (SELECT party.name FROM rights AS r JOIN parties AS party ON party.id::text = r.party_ref
+                 WHERE r.parcel_id = parcel.id AND r.status = 'live' AND r.is_ownership_class LIMIT 1) AS holder,
+                postgis.ST_Distance(parcel.boundary::postgis.geography, point.g::postgis.geography) AS distance_m
+         FROM parcels AS parcel,
+              (SELECT postgis.ST_SetSRID(postgis.ST_MakePoint({lon}, {lat}), 4326) AS g) AS point
+         WHERE postgis.ST_DWithin(parcel.boundary::postgis.geography, point.g::postgis.geography, 200)
+         ORDER BY distance_m, parcel.id
+         LIMIT 20"
+    )
+    .select_as()
+    .await
+}
+
+/// Parcels whose ID starts with the text, whose holder's name contains it, or whose county, payam or boma
+/// (in English or Arabic) contains it.
+async fn matching(text: &str) -> laravel::Result<Vec<ParcelHit>> {
     let escaped = text
         .trim()
         .replace('\\', "\\\\")
@@ -169,19 +246,31 @@ pub async fn search_parcels(text: &str) -> laravel::Result<Vec<ParcelHit>> {
     let (prefix, contains) = (format!("{escaped}%"), format!("%{escaped}%"));
 
     db::query!(
-        "SELECT parcel.id::text AS id, parcel.land_class, parcel.status, parcel.county, parcel.payam, parcel.boma,
+        "WITH candidates AS (
+             SELECT id AS parcel_id, 0 AS rank FROM parcels WHERE id::text ILIKE {prefix}
+             UNION ALL
+             SELECT r.parcel_id, 1 FROM parties AS party
+             JOIN rights AS r ON r.party_ref = party.id::text AND r.status = 'live' AND r.is_ownership_class
+             WHERE party.name ILIKE {contains}
+             UNION ALL
+             SELECT id, 2 FROM parcels WHERE county ILIKE {contains} OR payam ILIKE {contains} OR boma ILIKE {contains}
+             UNION ALL
+             SELECT parcel.id, 2 FROM parcels AS parcel
+             JOIN admin_units AS unit
+               ON parcel.admin_unit_path = unit.path OR parcel.admin_unit_path LIKE unit.path || '.%'
+             WHERE unit.name ILIKE {contains} OR unit.name_ar ILIKE {contains}
+         ), best AS (
+             SELECT parcel_id, min(rank) AS rank FROM candidates GROUP BY parcel_id
+             ORDER BY min(rank), parcel_id LIMIT 20
+         )
+         SELECT parcel.id::text AS id, parcel.land_class, parcel.status, parcel.county, parcel.payam, parcel.boma,
                 parcel.area_m2, postgis.ST_XMin(parcel.boundary) AS west, postgis.ST_YMin(parcel.boundary) AS south,
-                postgis.ST_XMax(parcel.boundary) AS east, postgis.ST_YMax(parcel.boundary) AS north
-         FROM parcels AS parcel
-         WHERE parcel.id::text ILIKE {prefix}
-            OR parcel.county ILIKE {contains} OR parcel.payam ILIKE {contains} OR parcel.boma ILIKE {contains}
-            OR EXISTS (
-                SELECT 1 FROM admin_units AS unit
-                WHERE (parcel.admin_unit_path = unit.path OR parcel.admin_unit_path LIKE unit.path || '.%')
-                  AND (unit.name ILIKE {contains} OR unit.name_ar ILIKE {contains})
-            )
-         ORDER BY parcel.id::text ILIKE {prefix} DESC, parcel.county, parcel.payam, parcel.id
-         LIMIT 20"
+                postgis.ST_XMax(parcel.boundary) AS east, postgis.ST_YMax(parcel.boundary) AS north,
+                (SELECT party.name FROM rights AS r JOIN parties AS party ON party.id::text = r.party_ref
+                 WHERE r.parcel_id = parcel.id AND r.status = 'live' AND r.is_ownership_class LIMIT 1) AS holder,
+                NULL::double precision AS distance_m
+         FROM best JOIN parcels AS parcel ON parcel.id = best.parcel_id
+         ORDER BY best.rank, holder, parcel.county, parcel.payam, parcel.id"
     )
     .select_as()
     .await
@@ -193,10 +282,13 @@ pub async fn find_parcel(parcel_id: &str) -> laravel::Result<Option<ParcelHit>> 
     }
 
     db::query!(
-        "SELECT id::text AS id, land_class, status, county, payam, boma, area_m2,
-                postgis.ST_XMin(boundary) AS west, postgis.ST_YMin(boundary) AS south,
-                postgis.ST_XMax(boundary) AS east, postgis.ST_YMax(boundary) AS north
-         FROM parcels WHERE id = CAST({parcel_id} AS uuid)"
+        "SELECT parcel.id::text AS id, parcel.land_class, parcel.status, parcel.county, parcel.payam, parcel.boma,
+                parcel.area_m2, postgis.ST_XMin(parcel.boundary) AS west, postgis.ST_YMin(parcel.boundary) AS south,
+                postgis.ST_XMax(parcel.boundary) AS east, postgis.ST_YMax(parcel.boundary) AS north,
+                (SELECT party.name FROM rights AS r JOIN parties AS party ON party.id::text = r.party_ref
+                 WHERE r.parcel_id = parcel.id AND r.status = 'live' AND r.is_ownership_class LIMIT 1) AS holder,
+                NULL::double precision AS distance_m
+         FROM parcels AS parcel WHERE parcel.id = CAST({parcel_id} AS uuid)"
     )
     .select_one_as()
     .await

@@ -147,14 +147,89 @@ async fn parcels_are_found_by_id_or_place(app: Application) -> laravel::Result<(
         .acting_as(&auditor)
         .await
         .assert_ok()
-        .assert_json(json!([{ "id": land.parcel_id, "payam": "Gemmaiza" }]));
-    let found = app.get("/map/parcels?q=tali").acting_as(&auditor).await.json();
+        .assert_json(json!({ "point": null, "parcels": [{ "id": land.parcel_id, "payam": "Gemmaiza" }] }));
+    let found = app.get("/map/parcels?q=tali").acting_as(&auditor).await.json()["parcels"].clone();
     assert_eq!(found.as_array().unwrap().len(), 1);
     assert_eq!(found[0]["id"], elsewhere.parcel_id.as_str());
     assert!(found[0]["west"].as_f64().unwrap() < found[0]["east"].as_f64().unwrap());
 
     let wildcard = app.get("/map/parcels?q=%25%25").acting_as(&auditor).await.json();
-    assert_eq!(wildcard, json!([]), "a % in the search is matched literally");
+    assert_eq!(wildcard["parcels"], json!([]), "a % in the search is matched literally");
+
+    Ok(())
+}
+
+#[test]
+fn coordinates_are_read_in_either_order() {
+    assert_eq!(maps::parse_point("4.8505, 31.5805"), Some([31.5805, 4.8505]));
+    assert_eq!(maps::parse_point("31.5805 4.8505"), Some([31.5805, 4.8505]));
+    assert_eq!(maps::parse_point("-1.29, 36.82"), Some([36.82, -1.29]));
+    assert_eq!(maps::parse_point("Deng Garang"), None);
+    assert_eq!(maps::parse_point("1234"), None);
+    assert_eq!(maps::parse_point("4.85, 31.58, 7"), None);
+}
+
+#[laravel::test]
+async fn parcels_are_found_by_holder_name_or_coordinates(app: Application) -> laravel::Result<()> {
+    app.seed(app::seeders::juba).await;
+    let auditor = officer("AUD", None).await?;
+
+    let by_name = app
+        .get("/map/parcels?q=Juba%20City%20Council")
+        .acting_as(&auditor)
+        .await
+        .json();
+    assert_eq!(by_name["parcels"].as_array().unwrap().len(), 20);
+    assert_eq!(by_name["parcels"][0]["holder"], "Juba City Council");
+
+    let near = app
+        .get("/map/parcels?q=4.8455,%2031.5925")
+        .acting_as(&auditor)
+        .await
+        .json();
+    assert_eq!(near["point"], json!([31.5925, 4.8455]));
+    let parcels = near["parcels"].as_array().unwrap();
+    assert!(!parcels.is_empty(), "the sample survey covers central Juba");
+    assert!(
+        parcels
+            .iter()
+            .all(|parcel| parcel["distance_m"].as_f64().unwrap() <= 200.0)
+    );
+    assert!(parcels[0]["holder"].is_string());
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn the_juba_sample_covers_the_city_with_named_holders(app: Application) -> laravel::Result<()> {
+    app.seed(app::seeders::juba).await;
+
+    let counts = laravel::db::query!(
+        "SELECT count(*) AS parcels,
+                count(*) FILTER (WHERE NOT EXISTS (
+                    SELECT 1 FROM rights
+                    WHERE rights.parcel_id = parcels.id AND rights.status = 'live' AND rights.is_ownership_class
+                )) AS unheld,
+                count(DISTINCT payam) AS payams
+         FROM parcels"
+    )
+    .select_one()
+    .await?
+    .unwrap();
+    let (parcels, unheld, payams): (i64, i64, i64) = (
+        counts.try_get("parcels")?,
+        counts.try_get("unheld")?,
+        counts.try_get("payams")?,
+    );
+
+    assert!(parcels > 10_000, "{parcels} parcels");
+    assert_eq!(unheld, 0);
+    assert_eq!(payams, 4);
+    app.assert_database_has(
+        "zoning_plans",
+        json!({ "name": "Juba town plan 2025", "status": "adopted" }),
+    )
+    .await;
 
     Ok(())
 }

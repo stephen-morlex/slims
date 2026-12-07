@@ -1,0 +1,376 @@
+{
+    "type": "FeatureCollection",
+    "name": "Sample boundaries for Central Equatoria, Juba county and Terekeka north of it (indicative, not surveyed)",
+    "features": [
+        {
+            "type": "Feature",
+            "properties": {
+                "code": "ces",
+                "level": "state",
+                "name_en": "Central Equatoria",
+                "name_ar": "الاستوائية الوسطى",
+                "parent": null
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            30,
+                            3.5
+                        ],
+                        [
+                            33,
+                            3.5
+                        ],
+                        [
+                            33,
+                            6.5
+                        ],
+                        [
+                            30,
+                            6.5
+                        ],
+                        [
+                            30,
+                            3.5
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "code": "ces.terekeka",
+                "level": "county",
+                "name_en": "Terekeka",
+                "name_ar": "تركاكا",
+                "parent": "ces"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            31,
+                            4.98
+                        ],
+                        [
+                            32.2,
+                            4.98
+                        ],
+                        [
+                            32.2,
+                            5.6
+                        ],
+                        [
+                            31,
+                            5.6
+                        ],
+                        [
+                            31,
+                            4.98
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "code": "ces.terekeka.gemmaiza",
+                "level": "payam",
+                "name_en": "Gemmaiza",
+                "name_ar": "جميزة",
+                "parent": "ces.terekeka"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            31,
+                            4.98
+                        ],
+                        [
+                            31.6,
+                            4.98
+                        ],
+                        [
+                            31.6,
+                            5.6
+                        ],
+                        [
+                            31,
+                            5.6
+                        ],
+                        [
+                            31,
+                            4.98
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "code": "ces.terekeka.tali",
+                "level": "payam",
+                "name_en": "Tali",
+                "name_ar": "تالي",
+                "parent": "ces.terekeka"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            31.6,
+                            4.98
+                        ],
+                        [
+                            32.2,
+                            4.98
+                        ],
+                        [
+                            32.2,
+                            5.6
+                        ],
+                        [
+                            31.6,
+                            5.6
+                        ],
+                        [
+                            31.6,
+                            4.98
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "code": "ces.juba",
+                "level": "county",
+                "name_en": "Juba",
+                "name_ar": "جوبا",
+                "parent": "ces"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            31.4,
+                            4.55
+                        ],
+                        [
+                            31.85,
+                            4.55
+                        ],
+                        [
+                            31.85,
+                            4.98
+                        ],
+                        [
+                            31.4,
+                            4.98
+                        ],
+                        [
+                            31.4,
+                            4.55
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "code": "ces.juba.munuki",
+                "level": "payam",
+                "name_en": "Munuki",
+                "name_ar": "منوكي",
+                "parent": "ces.juba"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            31.4,
+                            4.84
+                        ],
+                        [
+                            31.575,
+                            4.84
+                        ],
+                        [
+                            31.575,
+                            4.98
+                        ],
+                        [
+                            31.4,
+                            4.98
+                        ],
+                        [
+                            31.4,
+                            4.84
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "code": "ces.juba.northern_bari",
+                "level": "payam",
+                "name_en": "Northern Bari",
+                "name_ar": "شمال باري",
+                "parent": "ces.juba"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            31.575,
+                            4.875
+                        ],
+                        [
+                            31.85,
+                            4.875
+                        ],
+                        [
+                            31.85,
+                            4.98
+                        ],
+                        [
+                            31.575,
+                            4.98
+                        ],
+                        [
+                            31.575,
+                            4.875
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "code": "ces.juba.juba",
+                "level": "payam",
+                "name_en": "Juba",
+                "name_ar": "جوبا",
+                "parent": "ces.juba"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            31.575,
+                            4.84
+                        ],
+                        [
+                            31.85,
+                            4.84
+                        ],
+                        [
+                            31.85,
+                            4.875
+                        ],
+                        [
+                            31.575,
+                            4.875
+                        ],
+                        [
+                            31.575,
+                            4.84
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "code": "ces.juba.kator",
+                "level": "payam",
+                "name_en": "Kator",
+                "name_ar": "كاتور",
+                "parent": "ces.juba"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            31.4,
+                            4.8
+                        ],
+                        [
+                            31.85,
+                            4.8
+                        ],
+                        [
+                            31.85,
+                            4.84
+                        ],
+                        [
+                            31.4,
+                            4.84
+                        ],
+                        [
+                            31.4,
+                            4.8
+                        ]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "code": "ces.juba.rejaf",
+                "level": "payam",
+                "name_en": "Rejaf",
+                "name_ar": "رجاف",
+                "parent": "ces.juba"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            31.4,
+                            4.55
+                        ],
+                        [
+                            31.85,
+                            4.55
+                        ],
+                        [
+                            31.85,
+                            4.8
+                        ],
+                        [
+                            31.4,
+                            4.8
+                        ],
+                        [
+                            31.4,
+                            4.55
+                        ]
+                    ]
+                ]
+            }
+        }
+    ]
+}
