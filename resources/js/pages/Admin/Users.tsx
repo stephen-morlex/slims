@@ -1,7 +1,15 @@
 import { Link, useForm } from '@inertiajs/react';
+import { X } from 'lucide-react';
 import type { FormEvent } from 'react';
 
-import AppLayout, { FieldError } from '../../components/AppLayout';
+import AppLayout from '@/components/AppLayout';
+import { FieldError } from '@/components/field-error';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { useI18n } from '@/lib/i18n';
 
 interface Account {
     id: number;
@@ -21,58 +29,87 @@ interface Role {
     jurisdiction_path: string | null;
 }
 
+const IDLE_WARNING_DAYS = 45;
+
 export default function Users({ users }: { users: { account: Account; roles: Role[] }[] }) {
+    const { t } = useI18n();
+
     return (
-        <AppLayout title="Users and roles">
-            <table className="w-full text-left text-sm">
-                <thead className="text-zinc-500">
-                    <tr>
-                        <th className="py-2">User</th>
-                        <th>Roles</th>
-                        <th>Idle</th>
-                        <th>Assign a role</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {users.map(({ account, roles }) => (
-                        <tr key={account.id} className="border-t border-zinc-200 align-top">
-                            <td className="py-2">
-                                <div className="font-medium">{account.name}</div>
-                                <div className="text-zinc-500">{account.email}</div>
-                                {account.disabled_at && (
-                                    <div className="text-red-700">Disabled ({account.disabled_reason})</div>
-                                )}
-                            </td>
-                            <td className="py-2">
-                                {roles.map((role) => (
-                                    <div key={role.id}>
-                                        {role.role_code} {role.jurisdiction_path ?? 'national'}{' '}
-                                        <Link
-                                            href={`/role-assignments/${role.id}`}
-                                            method="delete"
-                                            as="button"
-                                            className="text-zinc-500 underline"
-                                        >
-                                            revoke
-                                        </Link>
-                                    </div>
-                                ))}
-                            </td>
-                            <td className={`py-2 ${account.days_idle >= 45 ? 'text-amber-700' : ''}`}>
-                                {account.days_idle} days
-                            </td>
-                            <td className="py-2">
-                                <AssignRole userId={account.id} />
-                            </td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
+        <AppLayout title={t('users.title')}>
+            <Card>
+                <CardContent>
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>{t('users.user')}</TableHead>
+                                <TableHead>{t('users.roles')}</TableHead>
+                                <TableHead>{t('users.idle')}</TableHead>
+                                <TableHead>{t('users.assign')}</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {users.map(({ account, roles }) => (
+                                <TableRow key={account.id} className="align-top">
+                                    <TableCell>
+                                        <div className="font-medium">{account.name}</div>
+                                        <div dir="ltr" className="rtl:text-right text-muted-foreground">
+                                            {account.email}
+                                        </div>
+                                        {account.disabled_at && (
+                                            <Badge variant="destructive" className="mt-1">
+                                                {t('users.disabled').replace('{reason}', account.disabled_reason ?? '')}
+                                            </Badge>
+                                        )}
+                                    </TableCell>
+                                    <TableCell>
+                                        <div className="flex flex-wrap gap-1">
+                                            {roles.length === 0 && (
+                                                <span className="text-muted-foreground">{t('users.no_roles')}</span>
+                                            )}
+                                            {roles.map((role) => (
+                                                <Badge key={role.id} variant="outline" className="gap-1 pe-1">
+                                                    <span title={role.role_name}>{role.role_code}</span>
+                                                    <span dir="ltr" className="text-muted-foreground">
+                                                        {role.jurisdiction_path ?? t('users.national')}
+                                                    </span>
+                                                    <Link
+                                                        href={`/role-assignments/${role.id}`}
+                                                        method="delete"
+                                                        as="button"
+                                                        aria-label={t('users.revoke')}
+                                                        title={t('users.revoke')}
+                                                        className="rounded-sm p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+                                                    >
+                                                        <X className="size-3" />
+                                                    </Link>
+                                                </Badge>
+                                            ))}
+                                        </div>
+                                    </TableCell>
+                                    <TableCell
+                                        className={
+                                            account.days_idle >= IDLE_WARNING_DAYS
+                                                ? 'font-medium text-amber-700 tabular-nums dark:text-amber-400'
+                                                : 'tabular-nums'
+                                        }
+                                    >
+                                        {t('users.days').replace('{count}', String(account.days_idle))}
+                                    </TableCell>
+                                    <TableCell>
+                                        <AssignRole userId={account.id} />
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
+                </CardContent>
+            </Card>
         </AppLayout>
     );
 }
 
 function AssignRole({ userId }: { userId: number }) {
+    const { t } = useI18n();
     const { data, setData, post, processing, errors, reset } = useForm({ role_code: '', jurisdiction_path: '' });
 
     function submit(event: FormEvent) {
@@ -81,23 +118,29 @@ function AssignRole({ userId }: { userId: number }) {
     }
 
     return (
-        <form onSubmit={submit} className="flex flex-wrap gap-1">
-            <input
-                placeholder="Role, e.g. CLA"
-                value={data.role_code}
-                onChange={(event) => setData('role_code', event.target.value.toUpperCase())}
-                className="w-24 rounded border border-zinc-300 px-1"
-            />
-            <input
-                placeholder="Jurisdiction, e.g. ces.juba"
-                value={data.jurisdiction_path}
-                onChange={(event) => setData('jurisdiction_path', event.target.value)}
-                className="w-40 rounded border border-zinc-300 px-1"
-            />
-            <button type="submit" disabled={processing} className="rounded bg-zinc-900 px-2 text-white">
-                Assign
-            </button>
-            <FieldError message={errors.role_code} />
+        <form onSubmit={submit} className="space-y-1">
+            <div className="flex flex-wrap gap-2">
+                <Input
+                    aria-label={t('users.role')}
+                    placeholder={t('users.role_placeholder')}
+                    dir="ltr"
+                    value={data.role_code}
+                    onChange={(event) => setData('role_code', event.target.value.toUpperCase())}
+                    className="h-8 w-28"
+                />
+                <Input
+                    aria-label={t('users.jurisdiction')}
+                    placeholder={t('users.jurisdiction_placeholder')}
+                    dir="ltr"
+                    value={data.jurisdiction_path}
+                    onChange={(event) => setData('jurisdiction_path', event.target.value)}
+                    className="h-8 w-44"
+                />
+                <Button type="submit" size="sm" disabled={processing}>
+                    {t('users.assign_button')}
+                </Button>
+            </div>
+            <FieldError message={errors.role_code ?? errors.jurisdiction_path} />
         </form>
     );
 }
