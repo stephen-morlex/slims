@@ -1,14 +1,20 @@
 import { Link, router } from '@inertiajs/react';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, lazy, Suspense, useState } from 'react';
 
 import AppLayout from '@/components/AppLayout';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { type Plan, StatusBadge } from '@/components/zoning/status-badge';
 import { useI18n } from '@/lib/i18n';
+
+const LandMap = lazy(() => import('@/components/map/land-map'));
+
+/** The checked parcel's bounding box: west, south, east, north. */
+type ParcelOnMap = { id: string; west: number; south: number; east: number; north: number };
 
 type Zoning = {
     plan_id: string;
@@ -23,11 +29,17 @@ export default function Index({
     plans,
     check,
     zoning,
+    parcelOnMap,
+    parcelsFromZoom,
+    maxZoom,
     canPropose,
 }: {
     plans: Plan[];
     check: { parcel: string | null; on: string };
     zoning: Zoning[] | null;
+    parcelOnMap: ParcelOnMap | null;
+    parcelsFromZoom: number;
+    maxZoom: number;
     canPropose: boolean;
 }) {
     const { t, locale } = useI18n();
@@ -107,6 +119,62 @@ export default function Index({
                                     </TableBody>
                                 </Table>
                             ))}
+
+                        {parcelOnMap && (
+                            <div className="space-y-2">
+                                <div className="h-80 overflow-hidden rounded-md border">
+                                    <Suspense
+                                        fallback={
+                                            <Skeleton className="flex size-full items-center justify-center rounded-none text-sm text-muted-foreground">
+                                                {t('map.loading')}
+                                            </Skeleton>
+                                        }
+                                    >
+                                        <LandMap
+                                            key={`${parcelOnMap.id}-${check.on}`}
+                                            extent={[
+                                                parcelOnMap.west,
+                                                parcelOnMap.south,
+                                                parcelOnMap.east,
+                                                parcelOnMap.north,
+                                            ]}
+                                            focus={{
+                                                bounds: [
+                                                    parcelOnMap.west,
+                                                    parcelOnMap.south,
+                                                    parcelOnMap.east,
+                                                    parcelOnMap.north,
+                                                ],
+                                                key: 0,
+                                            }}
+                                            visible={{
+                                                parcels: true,
+                                                zoning: true,
+                                                protected: false,
+                                                admin_units: true,
+                                            }}
+                                            basemap={null}
+                                            basemapAttribution={null}
+                                            parcelsFromZoom={parcelsFromZoom}
+                                            maxZoom={maxZoom}
+                                            dir={locale.dir}
+                                            selectedParcel={parcelOnMap.id}
+                                            onSelect={() => {}}
+                                            onZoom={() => {}}
+                                            noWebGl={t('map.no_webgl')}
+                                            zoningOn={check.on}
+                                        />
+                                    </Suspense>
+                                </div>
+                                <p className="text-xs text-muted-foreground">{t('map.zoning_on_hint')}</p>
+                                <Link
+                                    href={`/map?parcel=${parcelOnMap.id}`}
+                                    className={buttonVariants({ variant: 'outline', size: 'sm' })}
+                                >
+                                    {t('map.open_full')}
+                                </Link>
+                            </div>
+                        )}
                     </CardContent>
                 </Card>
 

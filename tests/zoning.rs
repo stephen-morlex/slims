@@ -344,3 +344,45 @@ async fn a_county_office_applies_the_state_plan_and_cannot_adopt_its_own(app: Ap
 
     Ok(())
 }
+
+#[laravel::test]
+async fn the_zoning_map_shows_only_the_plan_in_force_on_the_date(app: Application) -> laravel::Result<()> {
+    use app::actions::maps::{self, Layer, Tile};
+
+    let land = parcel(square(0.0));
+    parcels::record(&land, None).await?;
+    let first = days_from_now(1);
+    let second = days_from_now(30);
+    adopt(first, &[zone("residential", "Munuki", block(0.0))]).await?;
+    adopt(second, &[zone("commercial", "Juba market", block(0.0))]).await?;
+    let (z, n) = (14, 16384.0_f64);
+    let lat = 4.8505_f64.to_radians();
+    let x = ((31.5805 + 180.0) / 360.0 * n) as u32;
+    let y = ((1.0 - (lat.tan() + 1.0 / lat.cos()).ln() / std::f64::consts::PI) / 2.0 * n) as u32;
+    let tile = Tile::new(z, x, y).unwrap();
+    let has = |bytes: &[u8], text: &str| bytes.windows(text.len()).any(|window| window == text.as_bytes());
+
+    let today = maps::tile(Layer::Zoning, tile, Some(laravel::time::today())).await?;
+    let in_first = maps::tile(Layer::Zoning, tile, Some(first)).await?;
+    let in_second = maps::tile(Layer::Zoning, tile, Some(second)).await?;
+    let every_plan = maps::tile(Layer::Zoning, tile, None).await?;
+
+    assert!(today.is_empty());
+    assert!(has(&in_first, "Munuki") && !has(&in_first, "Juba market"));
+    assert!(has(&in_second, "Juba market") && !has(&in_second, "Munuki"));
+    assert!(has(&every_plan, "Munuki") && has(&every_plan, "Juba market"));
+
+    let surveyor = officer("SUR", None).await?;
+    app.get(format!("/zoning-plans?parcel={}&on={first}", land.parcel_id))
+        .acting_as(&surveyor)
+        .await
+        .assert_inertia()
+        .component("Zoning/Index")
+        .equals("parcelOnMap.id", land.parcel_id.as_str());
+    app.get(format!("/map/tiles/zoning/{z}/{x}/{y}?on={first}"))
+        .acting_as(&surveyor)
+        .await
+        .assert_ok();
+
+    Ok(())
+}

@@ -57,7 +57,10 @@ const landUseColour = [
 ] as unknown as ExpressionSpecification;
 
 function style(props: LandMapProps): StyleSpecification {
-    const tiles = (layer: LayerKey) => [`${window.location.origin}/map/tiles/${TILE_PATHS[layer]}/{z}/{x}/{y}`];
+    const query = (layer: LayerKey) => (layer === 'zoning' && props.zoningOn ? `?on=${props.zoningOn}` : '');
+    const tiles = (layer: LayerKey) => [
+        `${window.location.origin}/map/tiles/${TILE_PATHS[layer]}/{z}/{x}/{y}${query(layer)}`,
+    ];
     const vector = (layer: LayerKey, minzoom = 0): SourceSpecification => ({
         type: 'vector',
         tiles: tiles(layer),
@@ -218,6 +221,8 @@ export type LandMapProps = {
     onSelect: (selection: MapSelection | null) => void;
     onZoom: (zoom: number) => void;
     noWebGl: string;
+    /** Show only the zoning in force on this date (YYYY-MM-DD). */
+    zoningOn?: string;
 };
 
 /** The MapLibre map; loaded only after the page has painted, since MapLibre alone outweighs the page budget. */

@@ -2,6 +2,7 @@
 //! PostGIS itself so a county relay needs no tile server. Martin can later serve the same tile URLs.
 
 use laravel::db;
+use laravel::time::civil::Date;
 use serde::Serialize;
 
 /// Below this zoom a tile would hold too many parcels to be useful; the map shows units and zones instead.
@@ -73,7 +74,9 @@ pub struct ParcelHit {
 }
 
 /// One layer's features within a tile, encoded as a Mapbox vector tile; empty when nothing falls inside.
-pub async fn tile(layer: Layer, tile: Tile) -> laravel::Result<Vec<u8>> {
+/// With `zoning_on`, the zoning layer holds only the plans in force on that date; without it, every plan
+/// that was not rejected.
+pub async fn tile(layer: Layer, tile: Tile, zoning_on: Option<Date>) -> laravel::Result<Vec<u8>> {
     let Tile { z, x, y } = tile;
 
     let encoded = match layer {
@@ -108,6 +111,7 @@ pub async fn tile(layer: Layer, tile: Tile) -> laravel::Result<Vec<u8>> {
             .await?
         }
         Layer::Zoning => {
+            let on = zoning_on.map(|date| date.to_string());
             db::query!(
                 "WITH bounds AS (SELECT postgis.ST_TileEnvelope({z}, {x}, {y}) AS tile)
                  SELECT postgis.ST_AsMVT(features, 'zoning', 4096, 'geom') FROM (
@@ -116,7 +120,12 @@ pub async fn tile(layer: Layer, tile: Tile) -> laravel::Result<Vec<u8>> {
                             postgis.ST_AsMVTGeom(postgis.ST_Transform(zone.boundary, 3857), bounds.tile) AS geom
                      FROM zones AS zone JOIN zoning_plans AS plan ON plan.id = zone.plan_id, bounds
                      WHERE zone.boundary OPERATOR(postgis.&&) postgis.ST_Transform(bounds.tile, 4326)
-                       AND plan.status <> 'rejected'
+                       AND CASE WHEN CAST({on} AS date) IS NULL THEN plan.status <> 'rejected'
+                           ELSE plan.id IN (
+                               SELECT DISTINCT ON (jurisdiction_path) id FROM zoning_plans
+                               WHERE status = 'adopted' AND effective_from <= CAST({on} AS date)
+                               ORDER BY jurisdiction_path, effective_from DESC
+                           ) END
                  ) AS features WHERE geom IS NOT NULL"
             )
             .scalar::<Option<Vec<u8>>>()

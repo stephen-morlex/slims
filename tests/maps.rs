@@ -34,10 +34,10 @@ async fn a_parcel_tile_carries_the_parcels_inside_it(_app: Application) -> larav
     let land = parcel(square(0.0));
     parcels::record(&land, None).await?;
 
-    let tile = maps::tile(Layer::Parcels, juba_tile(14)).await?;
+    let tile = maps::tile(Layer::Parcels, juba_tile(14), None).await?;
     assert!(contains(&tile, &land.parcel_id), "the tile should name the parcel");
 
-    let far_away = maps::tile(Layer::Parcels, Tile::new(14, 0, 0).unwrap()).await?;
+    let far_away = maps::tile(Layer::Parcels, Tile::new(14, 0, 0).unwrap(), None).await?;
     assert!(far_away.is_empty());
 
     Ok(())
@@ -52,7 +52,7 @@ async fn protected_layers_are_drawn_with_their_rule(_app: Application) -> larave
     ] }"#;
     app::actions::protected_layers::import(geojson).await?;
 
-    let tile = maps::tile(Layer::Protected, juba_tile(14)).await?;
+    let tile = maps::tile(Layer::Protected, juba_tile(14), None).await?;
 
     assert!(contains(&tile, "shrine-1") && contains(&tile, "block"));
 
@@ -63,7 +63,7 @@ async fn protected_layers_are_drawn_with_their_rule(_app: Application) -> larave
 async fn parcels_are_left_out_of_tiles_seen_from_afar(_app: Application) -> laravel::Result<()> {
     parcels::record(&parcel(square(0.0)), None).await?;
 
-    let tile = maps::tile(Layer::Parcels, juba_tile(maps::PARCELS_FROM_ZOOM - 1)).await?;
+    let tile = maps::tile(Layer::Parcels, juba_tile(maps::PARCELS_FROM_ZOOM - 1), None).await?;
 
     assert!(tile.is_empty());
 

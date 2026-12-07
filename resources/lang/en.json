@@ -596,6 +596,8 @@
             "private": "Private"
         },
         "loading": "Loading the map…",
-        "no_webgl": "This browser cannot draw the map (WebGL is off or unsupported)."
+        "no_webgl": "This browser cannot draw the map (WebGL is off or unsupported).",
+        "open_full": "Open the full map",
+        "zoning_on_hint": "The map shows the zoning in force on the chosen date; the checked parcel is outlined in black."
     }
 }
