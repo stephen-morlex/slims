@@ -2,7 +2,10 @@ use ladm_domain::{Parcel, Survey, SurveyMethod};
 use laravel::db;
 use serde::Serialize;
 
+use crate::actions::admin_units::{self, Assignment};
+use crate::actions::audit::{self, Change};
 use crate::actions::rule_sets;
+use crate::support::actor::Actor;
 use crate::support::postgis::{self, Overlap};
 
 #[derive(Debug, Clone, PartialEq)]
@@ -37,16 +40,19 @@ pub async fn record(parcel: &Parcel, origin_device_id: Option<&str>) -> laravel:
     };
     let (parcel_id, wkt) = (&parcel.parcel_id, &parcel.boundary_wkt);
     let (land_class, survey_method) = (parcel.land_class.as_str(), parcel.survey_method.as_str());
-    let (county, payam) = (&parcel.county, &parcel.payam);
     let accuracy_m = parcel.accuracy_m;
     if accuracy_m.is_some_and(|accuracy| !accuracy.is_finite() || accuracy < 0.0) {
         return Ok(Recorded::Rejected("the accuracy must be a positive number of metres"));
     }
 
+    let assignment = admin_units::assign(wkt).await?;
+    let place = Place::from_geometry(&parcel.county, &parcel.payam, None, assignment.as_ref());
+    let (county, payam, boma, unit_path) = (&place.county, &place.payam, &place.boma, &place.unit_path);
+
     let inserted = db::query!(
-        "INSERT INTO parcels (id, land_class, survey_method, county, payam, boundary, area_m2, status,
-                              origin_device_id, accuracy_m)
-         VALUES (CAST({parcel_id} AS uuid), {land_class}, {survey_method}, {county}, {payam},
+        "INSERT INTO parcels (id, land_class, survey_method, county, payam, boma, admin_unit_path, boundary,
+                              area_m2, status, origin_device_id, accuracy_m)
+         VALUES (CAST({parcel_id} AS uuid), {land_class}, {survey_method}, {county}, {payam}, {boma}, {unit_path},
                  postgis.ST_GeomFromText({wkt}, 4326), {area_m2}, {status}, {origin_device_id}, {accuracy_m})
          ON CONFLICT (id) DO NOTHING"
     )
@@ -67,6 +73,7 @@ pub async fn record(parcel: &Parcel, origin_device_id: Option<&str>) -> laravel:
     .await?;
 
     open_conflicts(parcel_id, &conflicts).await?;
+    note_placement(parcel_id, (&parcel.county, &parcel.payam), &place, assignment.as_ref()).await?;
 
     if conflicts.is_empty() {
         Ok(Recorded::Clear)
@@ -156,6 +163,15 @@ pub async fn upgrade_geometry(survey: &Survey, origin_device_id: Option<&str>) -
         .filter(|overlap| thresholds.is_overlap_conflict(overlap.overlap_m2))
         .collect();
 
+    let assignment = admin_units::assign(&survey.boundary_wkt).await?;
+    let place = Place::from_geometry(
+        &current.county,
+        &current.payam,
+        current.boma.as_deref(),
+        assignment.as_ref(),
+    );
+    let (county, payam, boma, unit_path) = (&place.county, &place.payam, &place.boma, &place.unit_path);
+
     let parcel_id = &survey.parcel_id;
     let version = current.version + 1;
     let (wkt, method, accuracy_m) = (&survey.boundary_wkt, survey.survey_method.as_str(), survey.accuracy_m);
@@ -174,6 +190,7 @@ pub async fn upgrade_geometry(survey: &Survey, origin_device_id: Option<&str>) -
         "UPDATE parcels
          SET boundary = postgis.ST_GeomFromText({wkt}, 4326), area_m2 = {area_m2}, survey_method = {method},
              accuracy_m = {accuracy_m}, version = {version}, updated_at = now(),
+             county = {county}, payam = {payam}, boma = {boma}, admin_unit_path = {unit_path},
              status = CASE WHEN {in_conflict} THEN 'in_conflict' ELSE status END
          WHERE id = CAST({parcel_id} AS uuid)"
     )
@@ -181,8 +198,100 @@ pub async fn upgrade_geometry(survey: &Survey, origin_device_id: Option<&str>) -
     .await?;
 
     open_conflicts(parcel_id, &conflicts).await?;
+    note_placement(
+        parcel_id,
+        (&current.county, &current.payam),
+        &place,
+        assignment.as_ref(),
+    )
+    .await?;
 
     Ok(Upgraded::Upgraded { version, conflicts })
+}
+
+/// The county, payam and boma a parcel is filed under: from its geometry when unit boundaries cover it,
+/// otherwise as the field team (or the current record) gave them.
+#[derive(Debug, Clone, PartialEq)]
+struct Place {
+    county: String,
+    payam: String,
+    boma: Option<String>,
+    unit_path: Option<String>,
+}
+
+impl Place {
+    fn from_geometry(county: &str, payam: &str, boma: Option<&str>, assignment: Option<&Assignment>) -> Self {
+        let name = |placed: Option<&admin_units::Placed>, given: &str| {
+            placed.map_or_else(|| given.to_string(), |placed| placed.name.clone())
+        };
+        let Some(assignment) = assignment else {
+            return Self {
+                county: county.to_string(),
+                payam: payam.to_string(),
+                boma: boma.map(String::from),
+                unit_path: None,
+            };
+        };
+
+        Self {
+            county: name(assignment.county.as_ref(), county),
+            payam: name(assignment.payam.as_ref(), payam),
+            boma: assignment
+                .boma
+                .as_ref()
+                .map(|placed| placed.name.clone())
+                .or_else(|| boma.map(String::from)),
+            unit_path: assignment.unit_path().map(String::from),
+        }
+    }
+}
+
+/// Audits where the geometry overrode the county or payam given, and any unit border the parcel crosses.
+async fn note_placement(
+    parcel_id: &str,
+    (given_county, given_payam): (&str, &str),
+    place: &Place,
+    assignment: Option<&Assignment>,
+) -> laravel::Result<()> {
+    let Some(assignment) = assignment else {
+        return Ok(());
+    };
+    let differs = |given: &str, placed: &str| !given.trim().eq_ignore_ascii_case(placed.trim());
+
+    if differs(given_county, &place.county) || differs(given_payam, &place.payam) {
+        let before = serde_json::json!({ "county": given_county, "payam": given_payam });
+        let after = serde_json::json!({ "county": place.county, "payam": place.payam, "boma": place.boma });
+        audit::record(
+            &Actor::system(),
+            Change {
+                entity_type: "parcel",
+                entity_id: parcel_id,
+                action: "admin_units_from_geometry",
+                before: Some(&before),
+                after: Some(&after),
+                reason: Some("the county or payam given disagreed with where the boundary lies"),
+            },
+        )
+        .await?;
+    }
+
+    if !assignment.straddles.is_empty() {
+        let after = serde_json::json!({ "straddles": assignment.straddles });
+        audit::record(
+            &Actor::system(),
+            Change {
+                entity_type: "parcel",
+                entity_id: parcel_id,
+                action: "straddles_admin_units",
+                before: None,
+                after: Some(&after),
+                reason: Some("the boundary crosses a unit border; it is filed under the unit holding most of it"),
+            },
+        )
+        .await?;
+    }
+
+    Ok(())
 }
 
 #[derive(Debug, Clone, PartialEq, db::FromRow)]
@@ -196,6 +305,8 @@ pub struct Current {
     pub land_class: String,
     pub county: String,
     pub payam: String,
+    pub boma: Option<String>,
+    pub admin_unit_path: Option<String>,
     pub status: String,
     pub version: i32,
     pub survey_method: String,
@@ -209,7 +320,8 @@ pub async fn current(parcel_id: &str) -> laravel::Result<Option<Current>> {
     }
 
     db::query!(
-        "SELECT id::text AS id, land_class, county, payam, status, version, survey_method, accuracy_m, area_m2
+        "SELECT id::text AS id, land_class, county, payam, boma, admin_unit_path, status, version, survey_method,
+                accuracy_m, area_m2
          FROM parcels WHERE id = CAST({parcel_id} AS uuid)"
     )
     .select_one_as()

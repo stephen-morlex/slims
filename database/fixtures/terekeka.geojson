@@ -1,0 +1,94 @@
+{
+    "type": "FeatureCollection",
+    "name": "Sample boundaries for Central Equatoria and Terekeka (indicative, not surveyed)",
+    "features": [
+        {
+            "type": "Feature",
+            "properties": {
+                "code": "ces",
+                "level": "state",
+                "name_en": "Central Equatoria",
+                "name_ar": "الاستوائية الوسطى",
+                "parent": null
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [30.0, 3.5],
+                        [33.0, 3.5],
+                        [33.0, 6.5],
+                        [30.0, 6.5],
+                        [30.0, 3.5]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "code": "ces.terekeka",
+                "level": "county",
+                "name_en": "Terekeka",
+                "name_ar": "تركاكا",
+                "parent": "ces"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [31.0, 4.4],
+                        [32.2, 4.4],
+                        [32.2, 5.6],
+                        [31.0, 5.6],
+                        [31.0, 4.4]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "code": "ces.terekeka.gemmaiza",
+                "level": "payam",
+                "name_en": "Gemmaiza",
+                "name_ar": "جميزة",
+                "parent": "ces.terekeka"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [31.0, 4.4],
+                        [31.6, 4.4],
+                        [31.6, 5.6],
+                        [31.0, 5.6],
+                        [31.0, 4.4]
+                    ]
+                ]
+            }
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "code": "ces.terekeka.tali",
+                "level": "payam",
+                "name_en": "Tali",
+                "name_ar": "تالي",
+                "parent": "ces.terekeka"
+            },
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [31.6, 4.4],
+                        [32.2, 4.4],
+                        [32.2, 5.6],
+                        [31.6, 5.6],
+                        [31.6, 4.4]
+                    ]
+                ]
+            }
+        }
+    ]
+}

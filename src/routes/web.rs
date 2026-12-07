@@ -3,8 +3,8 @@ use laravel::http::middleware::PreventRequestForgery;
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    audit_trails, auth_sessions, conflict_declarations, dashboard, decision_outcomes, devices, documents, locales,
-    login_codes, parcel_locks, parcels, role_assignments, rule_sets, sync_monitor, users, welcome,
+    admin_units, audit_trails, auth_sessions, conflict_declarations, dashboard, decision_outcomes, devices, documents,
+    locales, login_codes, parcel_locks, parcels, role_assignments, rule_sets, sync_monitor, users, welcome,
 };
 use crate::http::middleware::track_activity;
 
@@ -35,6 +35,7 @@ pub fn routes(route: &mut Router) {
 
         route.get("/audit/{entity_type}/{entity_id}", audit_trails::show);
 
+        route.get("/admin-units", admin_units::index);
         route.get("/devices", devices::index);
         route.post("/devices", devices::store);
         route.post("/devices/{device}/revocation", devices::revoke);

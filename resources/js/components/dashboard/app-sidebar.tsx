@@ -6,6 +6,7 @@ import {
     IconGavel,
     IconInnerShadowTop,
     IconLock,
+    IconMap,
     IconUsers,
     type Icon,
 } from '@tabler/icons-react';
@@ -38,6 +39,7 @@ const REGISTER: NavItem[] = [
 
 const ADMINISTRATION: NavItem[] = [
     { href: '/users', key: 'nav.users', icon: IconUsers, needs: 'administer' },
+    { href: '/admin-units', key: 'nav.admin_units', icon: IconMap, needs: 'administer' },
     { href: '/devices', key: 'nav.devices', icon: IconDeviceTablet, needs: 'administer' },
     { href: '/sync', key: 'nav.sync', icon: IconActivity, needs: 'administer' },
 ];
