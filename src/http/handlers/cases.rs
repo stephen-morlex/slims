@@ -4,7 +4,7 @@ use laravel::prelude::*;
 use laravel::validation::{ValidRequest, invalid};
 
 use crate::actions::cases::{self, Acted, CASE_TYPES, NewCase};
-use crate::actions::{access, coi};
+use crate::actions::{access, coi, deadlines};
 use crate::models::User;
 use crate::support::actor::Actor;
 
@@ -95,6 +95,8 @@ pub async fn show(user: Authenticated<User>, Params(number): Params<String>) -> 
         "Cases/Show",
         props! {
             "steps" => cases::steps(&case).await?,
+            "deadlines" => deadlines::for_case(&case).await?,
+            "periods" => &deadlines::PERIODS,
             "candidates" => cases::candidates(&case).await?,
             "caseType" => case_type,
             "can" => serde_json::json!({

@@ -1,6 +1,7 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 
 import AppLayout from '@/components/AppLayout';
+import CaseDeadlines, { type Deadline, type Period } from '@/components/cases/case-deadlines';
 import type { Case, CaseType } from '@/components/cases/types';
 import { formatDate } from '@/components/cases/types';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -10,16 +11,30 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useI18n } from '@/lib/i18n';
 
-const AssignForm = lazy(() => import('@/components/cases/case-forms').then((forms) => ({ default: forms.AssignForm })));
+const AssignForm = lazy(() =>
+    import('@/components/cases/case-forms').then((forms) => ({
+        default: forms.AssignForm,
+    })),
+);
 const CompleteStepForm = lazy(() =>
-    import('@/components/cases/case-forms').then((forms) => ({ default: forms.CompleteStepForm })),
+    import('@/components/cases/case-forms').then((forms) => ({
+        default: forms.CompleteStepForm,
+    })),
 );
 const ProposeForm = lazy(() =>
-    import('@/components/cases/case-forms').then((forms) => ({ default: forms.ProposeForm })),
+    import('@/components/cases/case-forms').then((forms) => ({
+        default: forms.ProposeForm,
+    })),
 );
-const DecideForm = lazy(() => import('@/components/cases/case-forms').then((forms) => ({ default: forms.DecideForm })));
+const DecideForm = lazy(() =>
+    import('@/components/cases/case-forms').then((forms) => ({
+        default: forms.DecideForm,
+    })),
+);
 const DeclareForm = lazy(() =>
-    import('@/components/cases/case-forms').then((forms) => ({ default: forms.DeclareForm })),
+    import('@/components/cases/case-forms').then((forms) => ({
+        default: forms.DeclareForm,
+    })),
 );
 
 type Step = {
@@ -39,9 +54,11 @@ interface Props {
     candidates: { id: number; name: string }[];
     can: { work: boolean; decide: boolean; declare: boolean };
     conflicted: boolean;
+    deadlines: Deadline[];
+    periods: Period[];
 }
 
-export default function Show({ case: item, caseType, steps, candidates, can, conflicted }: Props) {
+export default function Show({ case: item, caseType, steps, candidates, can, conflicted, deadlines, periods }: Props) {
     const { t, locale } = useI18n();
     const date = (value: string) => formatDate(value, locale.lang);
     const atDecisionStep = caseType.steps[caseType.steps.length - 1] === item.current_step;
@@ -141,6 +158,16 @@ export default function Show({ case: item, caseType, steps, candidates, can, con
                         )}
                     </CardContent>
                 </Card>
+
+                <CaseDeadlines
+                    number={item.number}
+                    currentStep={item.status === 'open' ? item.current_step : null}
+                    stepDueAt={item.due_at}
+                    stepOverdue={item.overdue}
+                    deadlines={deadlines}
+                    periods={periods}
+                    canWork={can.work}
+                />
 
                 {(atDecisionStep || item.decision) && (
                     <Card>
