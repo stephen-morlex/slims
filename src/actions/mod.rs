@@ -16,6 +16,7 @@ pub mod monitoring;
 pub mod parcel_locks;
 pub mod parcels;
 pub mod parties;
+pub mod protected_layers;
 pub mod replay;
 pub mod rights;
 pub mod rule_sets;

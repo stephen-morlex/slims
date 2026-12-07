@@ -18,7 +18,8 @@
         "admin_units": "Admin units",
         "parties": "Parties",
         "cases": "Cases",
-        "zoning": "Zoning"
+        "zoning": "Zoning",
+        "protected_layers": "Protected layers"
     },
     "language": {
         "label": "Language",
@@ -522,6 +523,37 @@
             "conservation": "Conservation",
             "public_facilities": "Public facilities",
             "open_space": "Open space"
+        }
+    },
+    "protected": {
+        "title": "Protected layers",
+        "hint": "Stock routes, water points, grazing areas, forests and shrines. A parcel that takes in one is refused, or held for the Payam Land Council.",
+        "layers": "Layers",
+        "cases": "Held for the Payam Land Council",
+        "code": "Code",
+        "kind": "Kind",
+        "name_en": "English name",
+        "name_ar": "Arabic name",
+        "rule": "Rule",
+        "buffer": "Width (m)",
+        "area": "Area (ha)",
+        "parcel": "Parcel",
+        "layer": "Layer",
+        "overlap": "Overlap (m²)",
+        "since": "Since",
+        "no_layers": "No protected layers loaded yet.",
+        "no_cases": "No parcels are waiting for the council.",
+        "import_hint": "Load layers with: laravel protected-layers:import path/to/layers.geojson",
+        "kinds": {
+            "stock_route": "Stock route",
+            "water_point": "Water point",
+            "grazing_area": "Grazing area",
+            "forest": "Forest",
+            "shrine": "Shrine"
+        },
+        "rules": {
+            "block": "Refused",
+            "escalate": "To the council"
         }
     }
 }

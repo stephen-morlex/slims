@@ -17,6 +17,7 @@ pub mod parcel_locks;
 pub mod parcels;
 pub mod parties;
 pub mod party_members;
+pub mod protected_layers;
 pub mod role_assignments;
 pub mod rule_sets;
 pub mod sync_bundles;

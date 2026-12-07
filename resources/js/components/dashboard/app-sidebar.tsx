@@ -8,6 +8,7 @@ import {
     IconInnerShadowTop,
     IconLock,
     IconMap,
+    IconShieldCheck,
     IconUsers,
     IconUsersGroup,
     type Icon,
@@ -47,6 +48,7 @@ const ADMINISTRATION: NavItem[] = [
     { href: '/admin-units', key: 'nav.admin_units', icon: IconMap, needs: 'administer' },
     { href: '/devices', key: 'nav.devices', icon: IconDeviceTablet, needs: 'administer' },
     { href: '/sync', key: 'nav.sync', icon: IconActivity, needs: 'administer' },
+    { href: '/protected-layers', key: 'nav.protected_layers', icon: IconShieldCheck, needs: 'administer' },
 ];
 
 export function AppSidebar(props: React.ComponentProps<typeof Sidebar>) {
