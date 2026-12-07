@@ -15,7 +15,8 @@
         "work": "Register",
         "admin": "Administration",
         "account": "Signed in as",
-        "admin_units": "Admin units"
+        "admin_units": "Admin units",
+        "parties": "Parties"
     },
     "language": {
         "label": "Language",
@@ -324,6 +325,85 @@
             "county": "Counties",
             "payam": "Payams",
             "boma": "Bomas"
+        }
+    },
+    "party": {
+        "title": "Parties",
+        "new": "New party",
+        "search": "Search by name, national ID or registration number",
+        "search_button": "Search",
+        "all_types": "All types",
+        "none": "No parties match.",
+        "limit_hint": "Showing the newest {count} matches. Narrow the search to find others.",
+        "name": "Name",
+        "type": "Type",
+        "identity": "Identity",
+        "proven": "Proven",
+        "unproven": "Not yet proven",
+        "needs_trustees": "Needs a trustee",
+        "non_citizen": "Lease only",
+        "non_citizen_hint": "Not a South Sudanese citizen: may hold land only by lease for a fixed term (s.14).",
+        "recorded_at": "Recorded",
+        "office": "Office",
+        "details": "Details",
+        "gender": "Sex",
+        "gender_hint": "Recorded for statistics only. It never affects what a person may apply for or hold.",
+        "nationality": "Nationality",
+        "nationality_hint": "Two-letter country code, SS for South Sudan.",
+        "registration_country": "Country of registration",
+        "national_id": "National ID number",
+        "national_id_hint": "If the person has one, it is recorded as proof of identity.",
+        "registration_number": "Registration number",
+        "save": "Record party",
+        "create_hint": "Persons, customary groups, companies and government bodies. Records are never deleted.",
+        "standing": "Standing",
+        "identity_hint_person": "A person is proven by a national ID or passport or, where none exists, by statements from two different witnesses.",
+        "identity_hint_body": "Proven by the registration certificate.",
+        "trustees_hint": "A right cannot be registered to this group until a trustee or member is named (s.58).",
+        "evidence": "Identity evidence",
+        "no_evidence": "No identity evidence yet.",
+        "add_evidence": "Add evidence",
+        "kind": "Kind",
+        "reference": "Number",
+        "witness_name": "Witness",
+        "file": "Scan or recording",
+        "file_hint": "PDF, JPEG, PNG or audio up to 64 MB. A witness statement needs its signed statement or recording.",
+        "document": "Document",
+        "open": "Open",
+        "members": "Trustees and members",
+        "memberships": "Member of",
+        "no_members": "No trustees or members yet.",
+        "add_member": "Add a trustee or member",
+        "member": "Party ID, national ID or registration number",
+        "role": "Role",
+        "share": "Share",
+        "share_hint": "Optional, between 0 and 1.",
+        "documents": "Documents",
+        "no_documents": "No documents linked yet.",
+        "types": {
+            "person": "Person",
+            "community": "Community",
+            "clan": "Clan",
+            "family": "Family",
+            "association": "Association",
+            "company": "Company",
+            "government_body": "Government body"
+        },
+        "genders": {
+            "female": "Female",
+            "male": "Male",
+            "unstated": "Not stated"
+        },
+        "kinds": {
+            "national_id": "National ID",
+            "passport": "Passport",
+            "witness_statement": "Witness statement",
+            "registration_certificate": "Registration certificate"
+        },
+        "roles": {
+            "trustee": "Trustee",
+            "member": "Member",
+            "heir": "Heir"
         }
     }
 }

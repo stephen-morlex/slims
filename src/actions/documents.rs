@@ -29,7 +29,7 @@ pub const DOC_TYPES: [&str; 10] = [
 ];
 
 /// Record kinds a document may be linked to.
-pub const ENTITY_TYPES: [&str; 6] = ["parcel", "application", "case", "dispute", "right", "decision"];
+pub const ENTITY_TYPES: [&str; 7] = ["parcel", "application", "case", "dispute", "right", "decision", "party"];
 
 #[derive(Debug, Clone, PartialEq, Serialize, db::FromRow)]
 pub struct Document {
@@ -108,7 +108,7 @@ pub async fn store(actor: &Actor, new: NewDocument<'_>) -> laravel::Result<Store
         .is_some_and(|(entity_type, entity_id)| !ENTITY_TYPES.contains(&entity_type) || entity_id.trim().is_empty())
     {
         return Ok(Stored::Refused(
-            "documents link only to parcels, applications, cases, disputes, rights or decisions",
+            "documents link only to parcels, applications, cases, disputes, rights, decisions or parties",
         ));
     }
 

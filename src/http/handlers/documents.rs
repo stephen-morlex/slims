@@ -35,7 +35,7 @@ pub struct DocumentUpload {
         )
     )]
     pub doc_type: String,
-    #[validate(one_of("parcel", "application", "case", "dispute", "right", "decision"))]
+    #[validate(one_of("parcel", "application", "case", "dispute", "right", "decision", "party"))]
     pub entity_type: Option<String>,
     #[validate(max_length(100))]
     pub entity_id: Option<String>,

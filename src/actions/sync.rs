@@ -7,6 +7,7 @@ use crate::actions::audit::{self, Change};
 use crate::actions::devices::{self, Device};
 use crate::actions::downstream;
 use crate::actions::parcels::{self, Recorded, Upgraded};
+use crate::actions::parties;
 use crate::actions::rights::{self, Changed, Locks};
 use crate::config::sync::sync;
 use crate::support::actor::Actor;
@@ -396,6 +397,9 @@ async fn apply(envelope: &Envelope, source: Source<'_>) -> laravel::Result<Outco
             }
             Outcome::Applied
         }
+        LandEvent::PartyRecorded(party) => refused(parties::apply_party(party, &envelope.device_id, office_id).await?),
+        LandEvent::PartyMemberAdded(membership) => refused(parties::apply_membership(membership, office_id).await?),
+        LandEvent::IdentityEvidenceRecorded(evidence) => refused(parties::apply_evidence(evidence, office_id).await?),
         // Applications, consultations, inspections, permits, disputes and document links
         // are low-risk (BR-SYN-01): accepted offline into the event log, which their modules project.
         _ => Outcome::Applied,
@@ -427,6 +431,10 @@ async fn trust_refusal(device: &Device, event: &LandEvent) -> laravel::Result<Op
     }
 
     Ok(None)
+}
+
+fn refused(refusal: Option<String>) -> Outcome {
+    refusal.map_or(Outcome::Applied, Outcome::Rejected)
 }
 
 fn changed(changed: Changed) -> Outcome {
