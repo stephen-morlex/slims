@@ -4,6 +4,9 @@
 
 use serde::{Deserialize, Serialize};
 
+mod parties;
+pub use parties::*;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum LandClass {
@@ -382,6 +385,11 @@ pub enum LandEvent {
     DisputeResolved(DisputeResolution),
     DocumentAttached(DocumentLink),
 
+    // Parties.
+    PartyRecorded(Party),
+    PartyMemberAdded(Membership),
+    IdentityEvidenceRecorded(IdentityEvidence),
+
     // Trust: enrolment, revocation and key rotation.
     DeviceEnrolled(Enrolment),
     DeviceRevoked(Revocation),
@@ -413,6 +421,9 @@ impl LandEvent {
             Self::DisputeOpened(dispute) => ("dispute", &dispute.dispute_id),
             Self::DisputeResolved(resolution) => ("dispute", &resolution.dispute_id),
             Self::DocumentAttached(link) => ("document", &link.document_id),
+            Self::PartyRecorded(party) => ("party", &party.party_id),
+            Self::PartyMemberAdded(membership) => ("party", &membership.group_party_id),
+            Self::IdentityEvidenceRecorded(evidence) => ("party", &evidence.party_id),
             Self::DeviceEnrolled(enrolment) => ("device", &enrolment.device_id),
             Self::DeviceRevoked(revocation) => ("device", &revocation.device_id),
             Self::KeyRotated(rotation) => ("device_key", &rotation.public_key),

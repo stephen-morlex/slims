@@ -6,6 +6,7 @@ use crate::http::handlers::{
     audit_trails, auth_sessions, conflict_declarations, dashboard, decision_outcomes, devices, documents, locales,
     login_codes, parcel_locks, parcels, role_assignments, rule_sets, sync_monitor, users, welcome,
 };
+use crate::http::handlers::{identity_evidence, parties, party_members};
 use crate::http::middleware::track_activity;
 
 pub fn routes(route: &mut Router) {
@@ -46,6 +47,15 @@ pub fn routes(route: &mut Router) {
 
         route.get("/parcels/{parcel}", parcels::show);
         route.post("/parcels/{parcel}/surveys", parcels::survey);
+
+        route.get("/parties", parties::index);
+        route.get("/parties/new", parties::create);
+        route.post("/parties", parties::store);
+        route.get("/parties/{party}", parties::show);
+        route.post("/parties/{party}/members", party_members::store);
+        route
+            .post("/parties/{party}/identity-evidence", identity_evidence::store)
+            .middleware(documents::upload_limit());
 
         route.get("/documents/new", documents::create);
         route
