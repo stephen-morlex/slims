@@ -15,7 +15,7 @@ pub const DISK: &str = "documents";
 /// hour of compressed audio.
 pub const MAX_BYTES: u64 = 64 * 1024 * 1024;
 
-pub const DOC_TYPES: [&str; 10] = [
+pub const DOC_TYPES: [&str; 11] = [
     "application",
     "consultation_minutes",
     "witness_statement",
@@ -26,6 +26,7 @@ pub const DOC_TYPES: [&str; 10] = [
     "gazette",
     "photo",
     "other",
+    "certificate",
 ];
 
 /// Record kinds a document may be linked to.

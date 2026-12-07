@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" dir="{{ dir }}">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}{% endblock %}</title>
+        {# Plain HTML with its own styles and no script, so it opens fast on a phone and prints alone. #}
+        <style>
+            :root { color-scheme: light; --muted: #6b7280; --border: #d4d4d8; --bad: #b91c1c; --good: #15803d; }
+            * { box-sizing: border-box; }
+            body { margin: 0; font: 14px/1.5 system-ui, "Segoe UI", "Noto Sans Arabic", sans-serif; color: #18181b; background: #f4f4f5; }
+            main { max-width: 48rem; margin: 0 auto; padding: 1rem; }
+            a { color: #2563eb; }
+            .bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+            .card { position: relative; overflow: hidden; background: #fff; border: 1px solid var(--border); border-radius: .5rem; padding: 1.5rem; }
+            .certificate { border: 4px double #18181b; }
+            .muted { color: var(--muted); }
+            .small { font-size: 12px; }
+            .mono { font-family: ui-monospace, Consolas, monospace; direction: ltr; unicode-bidi: isolate; overflow-wrap: anywhere; }
+            .center { text-align: center; }
+            h1 { font-size: 1.5rem; margin: .25rem 0; }
+            h2 { font-size: 1rem; margin: 1.5rem 0 .5rem; }
+            dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .75rem 1rem; margin: 1.5rem 0 0; }
+            dt { color: var(--muted); font-size: 12px; }
+            dd { margin: 0; }
+            table { width: 100%; border-collapse: collapse; }
+            th, td { text-align: start; padding: .4rem .5rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+            th { color: var(--muted); font-weight: 500; font-size: 12px; }
+            .badge { display: inline-block; border: 1px solid currentColor; border-radius: 999px; padding: 0 .6rem; font-size: 12px; }
+            .good { color: var(--good); }
+            .bad { color: var(--bad); }
+            .notice { border-inline-start: 4px solid currentColor; background: #fff; padding: .75rem 1rem; margin-bottom: 1rem; border-radius: .25rem; }
+            .watermark { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 5rem; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; color: #18181b; opacity: .07; transform: rotate(-30deg); pointer-events: none; }
+            .foot { display: flex; flex-wrap: wrap; gap: 1.5rem; align-items: flex-end; justify-content: space-between; margin-top: 1.5rem; }
+            .qr svg { display: block; width: 10rem; height: 10rem; }
+            .sign { width: 12rem; border-top: 1px solid #18181b; padding-top: .25rem; text-align: center; margin-top: 3rem; }
+            button { font: inherit; padding: .35rem .9rem; border: 1px solid var(--border); border-radius: .375rem; background: #18181b; color: #fff; cursor: pointer; }
+            button.link { background: none; color: #2563eb; border: 0; padding: 0; text-decoration: underline; }
+            @media print {
+                body { background: #fff; }
+                main { max-width: none; padding: 0; }
+                .no-print { display: none !important; }
+            }
+        </style>
+    </head>
+    <body>
+        <main>{% block body %}{% endblock %}</main>
+    </body>
+</html>

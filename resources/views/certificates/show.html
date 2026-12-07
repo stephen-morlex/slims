@@ -1,0 +1,75 @@
+{% extends "certificates/layout.html" %}
+{% block title %}{{ record.number }}{% endblock %}
+{% block body %}
+    {% set c = t.certificate %}
+    <div class="bar no-print">
+        <a href="/folios/{{ certificate.folio_id }}">{{ c.back }}</a>
+        <span>
+            <span class="badge {{ 'good' if status == 'current' else 'bad' }}">{{ c.statuses[status] }}</span>
+            {% if intact %}<button type="button" onclick="window.print()">{{ c.print_now }}</button>{% endif %}
+        </span>
+    </div>
+    <p class="notice no-print {{ 'good' if intact else 'bad' }}">{{ c.integrity.intact if intact else c.integrity.altered }}</p>
+
+    <article class="card certificate">
+        {% if record.copy > 1 %}<div class="watermark" aria-hidden="true">{{ c.duplicate }}</div>{% endif %}
+
+        <header class="center">
+            <div class="small">{{ c.republic }}</div>
+            <div class="small muted">{{ c.registry }}</div>
+            <h1>{{ c.kinds[record.kind] }}</h1>
+            <div class="mono">{{ record.number }}</div>
+            {% if record.copy > 1 %}<strong>{{ c.duplicate_of }} {{ record.copy }}</strong>{% endif %}
+        </header>
+
+        <dl>
+            <div><dt>{{ c.folio }}</dt><dd class="mono">{{ record.folio_number }}</dd></div>
+            <div><dt>{{ c.parcel }}</dt><dd class="mono small">{{ record.parcel_id }}</dd></div>
+            <div><dt>{{ c.location }}</dt><dd>{{ record.county }} / {{ record.payam }}</dd></div>
+            <div><dt>{{ c.land_class }}</dt><dd>{{ t.map.land_classes[record.land_class]|default(record.land_class) }}</dd></div>
+            <div><dt>{{ c.area }}</dt><dd>{{ feddans }} {{ t.folio.feddans }}</dd></div>
+            <div><dt>{{ c.issued_at }}</dt><dd>{{ record.issued_at[:10] }}</dd></div>
+        </dl>
+
+        {% macro lines(rows, empty) %}
+            {% if rows %}
+                <table>
+                    <thead><tr><th>{{ c.priority }}</th><th>{{ c.right }}</th><th>{{ c.holder }}</th><th>{{ c.registered_at }}</th></tr></thead>
+                    <tbody>
+                        {% for line in rows %}
+                            <tr>
+                                <td>{{ line.priority }}</td>
+                                <td>{{ t.folio.types[line.right_type]|default(line.right_type) }}</td>
+                                <td>{{ line.holder }}</td>
+                                <td>{{ line.registered_at[:10] }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="muted">{{ empty }}</p>
+            {% endif %}
+        {% endmacro %}
+
+        <h2>{{ c.holders }}</h2>
+        {{ lines(record.holders, "") }}
+        <h2>{{ c.encumbrances }}</h2>
+        {{ lines(record.encumbrances, c.no_encumbrances) }}
+
+        <p class="small muted">{{ c.issued_under }}</p>
+
+        <div class="foot">
+            <div class="small">
+                <div class="qr" role="img" aria-label="{{ c.verify }}">{{ qr }}</div>
+                <p class="muted">{{ c.verify }}</p>
+                <div class="mono">{{ record.verification_url }}</div>
+            </div>
+            <div>
+                <div class="sign">{{ c.signature }}</div>
+                <div class="sign">{{ c.seal }}</div>
+            </div>
+        </div>
+
+        <p class="small muted">{{ c.record_hash }}: <span class="mono">{{ record.register_sha256 }}</span></p>
+    </article>
+{% endblock %}

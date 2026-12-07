@@ -1,0 +1,34 @@
+{% extends "certificates/layout.html" %}
+{% block title %}{{ t.verify.title }}{% endblock %}
+{% block body %}
+    {% set c = t.certificate %}
+    <div class="bar">
+        <strong>{{ t.verify.title }}</strong>
+        <form method="POST" action="/locale">
+            {{ csrf_field() }}
+            <input type="hidden" name="locale" value="{{ 'en' if lang == 'ar' else 'ar' }}">
+            <button type="submit" class="link">{{ t.language.en if lang == 'ar' else t.language.ar }}</button>
+        </form>
+    </div>
+    <div class="card">
+        <p class="muted">{{ t.verify.hint }}</p>
+        <div class="notice {{ 'good' if status == 'current' else 'bad' }}">
+            <strong>{{ c.statuses[status] }}</strong><br>
+            {{ t.verify[status] }}
+        </div>
+        {% if certificate %}
+            <dl>
+                <div><dt>{{ c.number }}</dt><dd class="mono">{{ certificate.number }}</dd></div>
+                {% if certificate.kind is defined %}
+                    <div><dt>{{ c.title }}</dt><dd>{{ c.kinds[certificate.kind] }}</dd></div>
+                    <div><dt>{{ t.verify.copy }}</dt><dd>{{ certificate.copy }}</dd></div>
+                    <div><dt>{{ c.issued_at }}</dt><dd>{{ certificate.issued_at[:10] }}</dd></div>
+                    <div><dt>{{ c.folio }}</dt><dd class="mono">{{ certificate.folio_number }}</dd></div>
+                    <div><dt>{{ c.location }}</dt><dd>{{ certificate.county }} / {{ certificate.payam }}</dd></div>
+                    <div><dt>{{ t.verify.holders }}</dt><dd>{{ certificate.holders|join("، " if lang == "ar" else ", ") }}</dd></div>
+                    <div><dt>{{ t.verify.encumbrances }}</dt><dd>{{ certificate.encumbrances }}</dd></div>
+                {% endif %}
+            </dl>
+        {% endif %}
+    </div>
+{% endblock %}
