@@ -29,7 +29,24 @@ pub async fn declare(
             return Ok(());
         }
 
-        let after = serde_json::json!({ "officer": officer.id, "party": party_ref });
+        // The declarer cannot go on holding the case, so it returns to the other officers' queues (BR-WQ-04).
+        let released = db::query!(
+            "UPDATE cases SET assignee_id = NULL
+             WHERE number = {case_ref} AND assignee_id = {user_id} AND status = 'open' RETURNING id"
+        )
+        .update_returning()
+        .await?
+        .is_some();
+        if released {
+            db::query!(
+                "UPDATE case_steps SET assignee_id = NULL
+                 WHERE case_id = (SELECT id FROM cases WHERE number = {case_ref}) AND completed_at IS NULL"
+            )
+            .update()
+            .await?;
+        }
+
+        let after = serde_json::json!({ "officer": officer.id, "party": party_ref, "released": released });
         audit::record(
             actor,
             Change {

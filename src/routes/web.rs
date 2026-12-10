@@ -6,7 +6,8 @@ use crate::http::handlers::{
     admin_units, audit_trails, auth_sessions, case_assignments, case_deadlines, case_decisions, case_steps, case_types,
     cases, conflict_declarations, dashboard, deadline_alerts, decision_outcomes, devices, documents, folios,
     identity_evidence, locales, login_codes, map_tiles, maps, parcel_locks, parcel_rights, parcel_searches, parcels,
-    parties, party_members, protected_layers, role_assignments, rule_sets, sync_monitor, users, welcome, zoning_plans,
+    parties, party_members, protected_layers, role_assignments, rule_sets, sync_monitor, users, welcome, work_queues,
+    zoning_plans,
 };
 use crate::http::middleware::track_activity;
 
@@ -37,6 +38,7 @@ pub fn routes(route: &mut Router) {
         route.post("/cases/{case}/decisions", case_decisions::store);
         route.post("/cases/{case}/deadlines", case_deadlines::store);
         route.patch("/cases/{case}/deadlines/{deadline}", case_deadlines::update);
+        route.get("/work-queue", work_queues::index);
         route.get("/deadline-alerts", deadline_alerts::index);
         route.patch("/deadline-alerts/{alert}", deadline_alerts::update);
         route.post("/cases/{case}/conflict-declarations", conflict_declarations::store);
