@@ -197,3 +197,5 @@ export function DeclareForm({ number }: { number: string }) {
         </form>
     );
 }
+export * from '@/components/consultations/consultation-forms';
+export { default as CaseConsultations } from '@/components/consultations/case-consultations';

@@ -5,6 +5,7 @@ pub mod audit;
 pub mod case_types;
 pub mod cases;
 pub mod coi;
+pub mod consultations;
 pub mod courier;
 pub mod dashboard;
 pub mod deadlines;

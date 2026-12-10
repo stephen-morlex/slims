@@ -218,7 +218,7 @@ async fn an_allocation_over_the_ministry_threshold_is_held_at_assessment(_app: A
     advance(&clerk, &clear).await?;
 
     refused_for(advance(&clerk, &held).await?, "needs Ministry approval");
-    assert_eq!(advance(&clerk, &clear).await?, Acted::Done("decision".into()));
+    assert_eq!(advance(&clerk, &clear).await?, Acted::Done("consultation".into()));
 
     Ok(())
 }
@@ -286,7 +286,7 @@ async fn administrators_read_the_case_types_page(app: Application) -> laravel::R
         .has_count("caseTypes", 5)
         .equals("caseTypes.0.code", "sporadic_registration")
         .equals("caseTypes.0.steps.1.guards.0", "protected_layer_clear")
-        .has_count("guards", 6);
+        .has_count("guards", 7);
     app.get("/case-types").acting_as(&clerk).await.assert_forbidden();
 
     Ok(())

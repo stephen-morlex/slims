@@ -3,8 +3,9 @@ use laravel::http::middleware::PreventRequestForgery;
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    admin_units, audit_trails, auth_sessions, case_assignments, case_deadlines, case_decisions, case_steps, case_types,
-    cases, conflict_declarations, dashboard, deadline_alerts, decision_outcomes, devices, documents, folios,
+    admin_units, audit_trails, auth_sessions, case_assignments, case_consultations, case_deadlines, case_decisions,
+    case_steps, case_types, cases, conflict_declarations, consultation_closures, consultation_objections,
+    consultation_signatories, dashboard, deadline_alerts, decision_outcomes, devices, documents, folios,
     identity_evidence, locales, login_codes, map_tiles, maps, parcel_locks, parcel_rights, parcel_searches, parcels,
     parties, party_members, protected_layers, role_assignments, rule_sets, sync_monitor, users, welcome, work_queues,
     zoning_plans,
@@ -39,6 +40,25 @@ pub fn routes(route: &mut Router) {
         route.post("/cases/{case}/deadlines", case_deadlines::store);
         route.patch("/cases/{case}/deadlines/{deadline}", case_deadlines::update);
         route.get("/work-queue", work_queues::index);
+        route.post("/cases/{case}/consultations", case_consultations::store);
+        route.get("/cases/{case}/consultations/{consultation}", case_consultations::show);
+        route.patch("/cases/{case}/consultations/{consultation}", case_consultations::update);
+        route.post(
+            "/cases/{case}/consultations/{consultation}/signatories",
+            consultation_signatories::store,
+        );
+        route.post(
+            "/cases/{case}/consultations/{consultation}/objections",
+            consultation_objections::store,
+        );
+        route.patch(
+            "/cases/{case}/consultations/{consultation}/objections/{objection}",
+            consultation_objections::update,
+        );
+        route.post(
+            "/cases/{case}/consultations/{consultation}/closure",
+            consultation_closures::store,
+        );
         route.get("/deadline-alerts", deadline_alerts::index);
         route.patch("/deadline-alerts/{alert}", deadline_alerts::update);
         route.post("/cases/{case}/conflict-declarations", conflict_declarations::store);

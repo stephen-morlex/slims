@@ -82,6 +82,11 @@ pub const PARAMETERS: &[Parameter] = &[
         max: 365.0,
     },
     Parameter {
+        key: "period_consultation_notice_days",
+        min: 1.0,
+        max: 90.0,
+    },
+    Parameter {
         key: "period_allocation_notice_days",
         min: 1.0,
         max: 365.0,
