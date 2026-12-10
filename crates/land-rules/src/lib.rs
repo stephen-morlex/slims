@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 mod guards;
+pub mod terms;
 pub use guards::*;
 
 pub const SQUARE_METRES_PER_FEDDAN: f64 = 4_200.83;

@@ -72,11 +72,28 @@ async fn register(
     right_type: &str,
     party: &str,
 ) -> laravel::testing::TestResponse {
+    register_with(app, registrar, parcel_id, right_type, party, &[]).await
+}
+
+/// Registers an entry with its terms (B4.5), such as a lease's dates or a caveat's reason.
+async fn register_with(
+    app: &Application,
+    registrar: &app::models::User,
+    parcel_id: &str,
+    right_type: &str,
+    party: &str,
+    terms: &[(&str, &str)],
+) -> laravel::testing::TestResponse {
+    let mut form = vec![("right_type", right_type), ("party", party)];
+    form.extend_from_slice(terms);
+
     app.post(format!("/parcels/{parcel_id}/rights"))
         .acting_as(registrar)
-        .form([("right_type", right_type), ("party", party)])
+        .form(form)
         .await
 }
+
+const TEN_YEARS: [(&str, &str); 2] = [("starts_on", "2027-01-01"), ("ends_on", "2037-01-01")];
 
 #[laravel::test]
 async fn the_first_right_opens_the_folio(app: Application) -> laravel::Result<()> {
@@ -139,22 +156,26 @@ async fn encumbrances_follow_in_order_of_registration(app: Application) -> larav
     .await;
     let parcel_id = recorded_parcel(0.0).await?;
 
-    for (right_type, holder) in [
-        ("freehold", "SS-200"),
-        ("mortgage", "SS-201"),
-        ("lease", "Nile Trading"),
-        ("caveat", "SS-201"),
+    lock(&parcel_id).await?;
+    register(&app, &registrar, &parcel_id, "freehold", "SS-200")
+        .await
+        .assert_redirect();
+    let freehold = laravel::db::query!("SELECT id::text FROM rights WHERE right_type = 'freehold'")
+        .scalar::<String>()
+        .await?
+        .unwrap();
+    let nile_trading = laravel::db::query!("SELECT id::text FROM parties WHERE name = 'Nile Trading'")
+        .scalar::<String>()
+        .await?
+        .unwrap();
+
+    for (right_type, holder, terms) in [
+        ("mortgage", "SS-201", vec![("parent_right_id", freehold.as_str())]),
+        ("lease", nile_trading.as_str(), TEN_YEARS.to_vec()),
+        ("caveat", "SS-201", vec![("reason", "Lender's claim pending in court")]),
     ] {
         lock(&parcel_id).await?;
-        let holder = if holder.starts_with("SS-") {
-            holder.to_string()
-        } else {
-            laravel::db::query!("SELECT id::text FROM parties WHERE name = {holder}")
-                .scalar::<String>()
-                .await?
-                .unwrap()
-        };
-        register(&app, &registrar, &parcel_id, right_type, &holder)
+        register_with(&app, &registrar, &parcel_id, right_type, holder, &terms)
             .await
             .assert_redirect();
     }
@@ -225,7 +246,7 @@ async fn parties_must_be_able_to_hold_the_right(app: Application) -> laravel::Re
         .assert_invalid(&["party"]);
     app.assert_database_count("rights", 0).await;
 
-    register(&app, &registrar, &parcel_id, "lease", &foreigner)
+    register_with(&app, &registrar, &parcel_id, "lease", &foreigner, &TEN_YEARS)
         .await
         .assert_redirect();
     app.assert_database_has("rights", json!({ "party_ref": foreigner, "right_type": "lease" }))

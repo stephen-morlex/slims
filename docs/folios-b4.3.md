@@ -45,8 +45,8 @@ Pages are in English and Arabic. Folio numbers, parcel IDs and party references 
 ## Left for later
 
 - Co-ownership shares on a folio (B4.4); today a second owner is refused.
-- Term, rent and conditions on leases and other rights, and term validation (B4.5).
-- An open caveat blocking transfers, grants and mortgages (BR-REG-06).
+- Term, rent and conditions on leases and other rights, and term validation (B4.5, done: see [right types](b4.5-right-types.md)).
+- An open caveat blocking transfers, grants and mortgages (BR-REG-06, done in B4.5).
 - Discharging or lifting entries from the web (B4.11, B10.2); today they end through `right_cancelled` and `right_transferred` events.
 - Trustee duties shown on folios of land held in trust (B6.2, BR-CUS-07).
 - Closing a folio and opening child folios on subdivision (B3.8), and certificates listing encumbrances in priority order (B4.8).

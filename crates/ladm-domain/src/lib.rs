@@ -121,6 +121,31 @@ pub struct RightGrant {
     pub parcel_id: String,
     pub party_ref: String,
     pub right_type: RightType,
+    #[serde(default, skip_serializing_if = "Terms::is_empty")]
+    pub terms: Terms,
+}
+
+/// The terms of a right beyond ownership (B4.5): its dates, rent, the right it hangs from (a
+/// sublease's head lease, or the right a mortgage encumbers) and a caveat's reason. Absent from
+/// events recorded before B4.5, so their hashes do not change.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct Terms {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub starts_on: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ends_on: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub annual_rent: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parent_rrr_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
+}
+
+impl Terms {
+    pub fn is_empty(&self) -> bool {
+        *self == Self::default()
+    }
 }
 
 /// Whether an officer's jurisdiction covers an administrative unit (BR-GEN-05).
@@ -243,6 +268,8 @@ pub struct Restriction {
     pub parcel_id: String,
     pub kind: RestrictionKind,
     pub party_ref: String,
+    #[serde(default, skip_serializing_if = "Terms::is_empty")]
+    pub terms: Terms,
 }
 
 /// A land dispute opened over a parcel.
@@ -494,6 +521,7 @@ mod tests {
             parcel_id: "p1".into(),
             party_ref: "party-1".into(),
             right_type: RightType::Lease,
+            terms: Default::default(),
         });
 
         assert!(!parcel.is_rights_changing());
@@ -561,6 +589,7 @@ mod tests {
             parcel_id: "p1".into(),
             party_ref: "party-1".into(),
             right_type: RightType::CustomaryOwnership,
+            terms: Default::default(),
         });
 
         let json = serde_json::to_string(&grant).unwrap();

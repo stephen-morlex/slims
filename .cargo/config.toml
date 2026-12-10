@@ -2,3 +2,8 @@ include = [{ path = "config.local.toml", optional = true }]
 
 [build]
 build-dir = "{cargo-cache-home}/build/laravel-rust"
+
+# Debug builds on Windows give test threads 2 MB; the larger feature tests (web posts that apply
+# rights through the sync log) need more. Release builds and the server's own threads are unaffected.
+[env]
+RUST_MIN_STACK = "4194304"

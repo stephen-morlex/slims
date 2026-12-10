@@ -447,7 +447,7 @@ fn changed(changed: Changed) -> Outcome {
         Changed::NoParcelLock => Outcome::Rejected("the office holds no lock on this parcel".into()),
         Changed::LiveOwnerExists => Outcome::Rejected("the parcel already has a live owner".into()),
         Changed::UnknownRight => Outcome::Rejected("there is no live right with this ID on the parcel".into()),
-        Changed::Refused(reason) => Outcome::Rejected(reason.into()),
+        Changed::Refused(reason) => Outcome::Rejected(reason),
     }
 }
 

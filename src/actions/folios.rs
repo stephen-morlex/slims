@@ -2,7 +2,7 @@
 //! registration (BR-REG-03, s.55, s.57). A folio opens with the first entry registered on its
 //! parcel; entries keep their priority after they end, so the folio doubles as the parcel's history.
 
-use ladm_domain::{LandEvent, Restriction, RestrictionKind, RightGrant, RightType};
+use ladm_domain::{LandEvent, Restriction, RestrictionKind, RightGrant, RightType, Terms};
 use laravel::db;
 use serde::Serialize;
 
@@ -43,6 +43,12 @@ pub struct Entry {
     pub status: String,
     pub registered_at: String,
     pub ended_at: Option<String>,
+    pub starts_on: Option<String>,
+    pub ends_on: Option<String>,
+    pub annual_rent: Option<f64>,
+    pub parent_right_id: Option<String>,
+    pub parent_priority: Option<i32>,
+    pub reason: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, db::FromRow)]
@@ -102,7 +108,13 @@ pub enum Registered {
 
 /// Registers a right or encumbrance an officer entered at this tier: sealed as a `LandEvent` and
 /// projected onto the folio, under the parcel lock this office holds (BR-REG-02).
-pub async fn register(actor: &Actor, parcel_id: &str, party_id: &str, kind: Kind) -> laravel::Result<Registered> {
+pub async fn register(
+    actor: &Actor,
+    parcel_id: &str,
+    party_id: &str,
+    kind: Kind,
+    terms: Terms,
+) -> laravel::Result<Registered> {
     if !parcel_locks::is_held_by(parcel_id, &sync_config().office_id).await? {
         return Ok(Registered::Refused("the office holds no lock on this parcel".into()));
     }
@@ -117,12 +129,14 @@ pub async fn register(actor: &Actor, parcel_id: &str, party_id: &str, kind: Kind
             parcel_id: parcel_id.into(),
             party_ref: party_id.into(),
             right_type,
+            terms,
         }),
         Kind::Restriction(kind) => LandEvent::RestrictionRegistered(Restriction {
             rrr_id: rrr_id.clone(),
             parcel_id: parcel_id.into(),
             kind,
             party_ref: party_id.into(),
+            terms,
         }),
     };
 
@@ -255,9 +269,13 @@ pub async fn entries(folio_id: &str) -> laravel::Result<Vec<Entry>> {
         "SELECT r.id::text AS id, r.priority, r.right_type, r.is_ownership_class, r.party_ref,
                 p.id::text AS party_id, p.name AS party_name, r.status,
                 to_char(r.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') AS registered_at,
-                to_char(r.ended_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') AS ended_at
+                to_char(r.ended_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') AS ended_at,
+                to_char(r.starts_on, 'YYYY-MM-DD') AS starts_on, to_char(r.ends_on, 'YYYY-MM-DD') AS ends_on,
+                CAST(r.annual_rent AS double precision) AS annual_rent, r.parent_right_id::text AS parent_right_id,
+                parent.priority AS parent_priority, r.reason
          FROM rights r
          LEFT JOIN parties p ON p.id::text = r.party_ref
+         LEFT JOIN rights parent ON parent.id = r.parent_right_id
          WHERE r.folio_id = CAST({folio_id} AS uuid)
          ORDER BY r.priority"
     )

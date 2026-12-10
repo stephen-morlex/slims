@@ -104,6 +104,10 @@ async fn a_caveat_and_a_cancellation_need_the_lock(app: Application) -> laravel:
         parcel_id: land.parcel_id.clone(),
         kind: RestrictionKind::Caveat,
         party_ref: "party-ayen".into(),
+        terms: ladm_domain::Terms {
+            reason: Some("Objection lodged at the payam office".into()),
+            ..Default::default()
+        },
     }));
     post_bundle(&app, bundle(&[caveat]))
         .await
