@@ -54,6 +54,24 @@ pub struct Line {
     pub right_type: String,
     pub holder: String,
     pub registered_at: String,
+    // Records stored before terms were printed (B4.5) lack everything below.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub starts_on: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ends_on: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub annual_rent: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub parent: Option<Parent>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
+}
+
+/// The entry another hangs from: a sublease's head right, or the right a mortgage charges.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Parent {
+    pub priority: i32,
+    pub right_type: String,
 }
 
 /// Whether a certificate still describes the register.
@@ -87,11 +105,8 @@ pub async fn issue(
     if folio.status != "open" {
         return Ok(Issued::Refused("a closed folio takes no certificate"));
     }
-    let live: Vec<Entry> = folios::entries(&folio.id)
-        .await?
-        .into_iter()
-        .filter(|entry| entry.status == "live")
-        .collect();
+    let entries = folios::entries(&folio.id).await?;
+    let live: Vec<Entry> = entries.iter().filter(|entry| entry.status == "live").cloned().collect();
     let Some(kind) = kind_of(&live) else {
         return Ok(Issued::Refused(
             "the folio has no live freehold or customary ownership to certify",
@@ -119,6 +134,18 @@ pub async fn issue(
         right_type: entry.right_type.clone(),
         holder: entry.party_name.clone().unwrap_or_else(|| entry.party_ref.clone()),
         registered_at: entry.registered_at.clone(),
+        starts_on: entry.starts_on.clone(),
+        ends_on: entry.ends_on.clone(),
+        annual_rent: entry.annual_rent.map(|rent| format!("{rent:.2}")),
+        // Looked up among every entry: the parent may have ended since.
+        parent: entries
+            .iter()
+            .find(|other| Some(&other.id) == entry.parent_right_id.as_ref())
+            .map(|parent| Parent {
+                priority: parent.priority,
+                right_type: parent.right_type.clone(),
+            }),
+        reason: entry.reason.clone(),
     };
     let record = Record {
         number: number.clone(),
