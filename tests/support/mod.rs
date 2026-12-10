@@ -38,6 +38,7 @@ pub fn ownership(parcel_id: &str, party_ref: &str) -> LandEvent {
         parcel_id: parcel_id.into(),
         party_ref: party_ref.into(),
         right_type: RightType::CustomaryOwnership,
+        terms: Default::default(),
     })
 }
 

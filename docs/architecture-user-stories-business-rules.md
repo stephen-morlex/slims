@@ -171,7 +171,7 @@ Gate: a registrar opens a folio, registers a right and prints a QR-verifiable ce
 | B4.2 | Parties: persons, groups, communities, companies, government bodies; identity evidence |  | Done (see [parties spec](parties.md)) |
 | B4.3 | Folios (BA units) with rights and encumbrances in priority order | B4.1, B4.2 | Done (see [folios spec](folios-b4.3.md)) |
 | B4.4 | Co-ownership: shares that sum to one, joint spouses (adjust the one-owner index to allow shares) | B4.1, B4.2 | Partial |
-| B4.5 | Right types beyond ownership: lease, sublease, usufruct, easement, mortgage, caveat, with term validation | B4.3 | Partial |
+| B4.5 | Right types beyond ownership: lease, sublease, usufruct, easement, mortgage, caveat, with term validation | B4.3 | Done (see [right types spec](b4.5-right-types.md)) |
 | B4.6 | Sporadic registration case (holder applies at the desk) | B5.1 | To do |
 | B4.7 | Systematic registration campaigns: declared area, schedule, field teams, 30-day display | B5.1, B7.1 | To do |
 | B4.8 | Title and customary certificate generation with QR verification | B4.3, B1.11 | To do |
@@ -623,7 +623,7 @@ Controls that apply to every role: two-person rule on every rights-changing deci
 | BR-REG-03 | Each parcel has one folio listing rights and encumbrances in priority order of registration. | s.55, s.57 | Law | Done (B4.3) |
 | BR-REG-04 | Leases over two years must be registered to be enforceable against third parties. | s.56 | Law | To do |
 | BR-REG-05 | First registration needs a public display period with objections before approval. Default 30 days. | s.53 to s.59 | Parameter | To do |
-| BR-REG-06 | An open caveat blocks transfer, new grant, mortgage and subdivision of the parcel. | s.91 to s.99 | Design | To do |
+| BR-REG-06 | An open caveat blocks transfer, new grant, mortgage and subdivision of the parcel. | s.91 to s.99 | Design | Partial (B4.5: grants, mortgages, transfers and cancellations blocked; subdivision with B3.8) |
 | BR-REG-07 | Transfer of land held by a married owner needs the spouse's recorded consent; heirs are captured on every transfer. | s.13 | Law | To do |
 | BR-REG-08 | Land of a deceased owner moves only through a succession case. | s.13 | Law | To do |
 | BR-REG-09 | Customary rights can be transferred only within the rules of the holding community; outside transfer needs the community's recorded consent. | s.8, s.11 | Law | To do |
@@ -662,15 +662,15 @@ Controls that apply to every role: two-person rule on every rights-changing deci
 
 | ID | Rule | Act | Type | Status |
 | --- | --- | --- | --- | --- |
-| BR-LSE-01 | A lease term is at most 99 years. | s.18 to s.27 | Law | To do |
+| BR-LSE-01 | A lease term is at most 99 years. | s.18 to s.27 | Law | Done (B4.5) |
 | BR-LSE-02 | A lease over one year must be in writing. | s.17 to s.21 | Law | To do |
-| BR-LSE-03 | A sublease ends on or before the head lease's end date. | s.21 | Law | To do |
+| BR-LSE-03 | A sublease ends on or before the head lease's end date. | s.21 | Law | Done (B4.5) |
 | BR-LSE-04 | After 90 days of rent arrears a notice issues giving up to 30 days to remedy before court action. | s.24 to s.26 | Law | To do |
 | BR-LSE-05 | Community land leases up to the threshold need the TA's recommendation after CLA and PLC consultation; above it, Ministry and Investment Authority approval. | s.27 | Law | To do |
 | BR-LSE-06 | A lease of community land reverts to the community at expiry, scheduled automatically. | s.27 | Law | To do |
 | BR-LSE-07 | A lease is forfeited only by court order, never by an officer's decision. | s.24 to s.26 | Law | To do |
 | BR-LSE-08 | Easements are created by contract and registered when written. | s.28 to s.30 | Law | To do |
-| BR-LSE-09 | A usufruct lasts at most for the holder's life; a sublease of a usufruct is at most 3 years. | s.31 to s.34 | Law | To do |
+| BR-LSE-09 | A usufruct lasts at most for the holder's life; a sublease of a usufruct is at most 3 years. | s.31 to s.34 | Law | Partial (B4.5: 3-year sublease; life limit not yet) |
 | BR-LSE-10 | Mortgages are registered; priority follows registration order. | s.35 to s.38 | Law | To do |
 | BR-LSE-11 | Lease expiry alerts go to the holder and registry before expiry. Default 12, 6 and 1 months. | none | Parameter | To do |
 

@@ -39,7 +39,26 @@ type Entry = {
     status: 'live' | 'ended' | 'refused_upstream';
     registered_at: string;
     ended_at: string | null;
+    starts_on: string | null;
+    ends_on: string | null;
+    annual_rent: number | null;
+    parent_right_id: string | null;
+    parent_priority: number | null;
+    reason: string | null;
 };
+
+/** A lease's dates and rent, the entry it hangs from, or a caveat's reason. */
+function Terms({ entry }: { entry: Entry }) {
+    const { t, locale } = useI18n();
+    const parts = [
+        (entry.starts_on || entry.ends_on) && `${entry.starts_on ?? '…'} – ${entry.ends_on ?? '…'}`,
+        entry.annual_rent !== null && `${t('folio.rent')} ${entry.annual_rent.toLocaleString(locale.lang)}`,
+        entry.parent_priority !== null && `${t('folio.under_entry')} ${entry.parent_priority}`,
+        entry.reason,
+    ].filter(Boolean);
+
+    return parts.length ? <span className="text-xs text-muted-foreground">{parts.join(' · ')}</span> : '—';
+}
 
 function Entries({ entries, empty }: { entries: Entry[]; empty: string }) {
     const { t, locale } = useI18n();
@@ -57,6 +76,7 @@ function Entries({ entries, empty }: { entries: Entry[]; empty: string }) {
                     <TableHead className="w-16">{t('folio.entry')}</TableHead>
                     <TableHead>{t('folio.right_type')}</TableHead>
                     <TableHead>{t('folio.holder')}</TableHead>
+                    <TableHead>{t('folio.terms')}</TableHead>
                     <TableHead>{t('folio.registered_at')}</TableHead>
                     {ended && <TableHead>{t('folio.ended_at')}</TableHead>}
                 </TableRow>
@@ -83,6 +103,9 @@ function Entries({ entries, empty }: { entries: Entry[]; empty: string }) {
                                     {entry.party_ref}
                                 </span>
                             )}
+                        </TableCell>
+                        <TableCell className="whitespace-normal">
+                            <Terms entry={entry} />
                         </TableCell>
                         <TableCell>{date(entry.registered_at)}</TableCell>
                         {ended && <TableCell>{date(entry.ended_at)}</TableCell>}
@@ -241,7 +264,7 @@ export default function Show({
                         <CardContent>
                             {lockHeld ? (
                                 <Suspense fallback={<Skeleton className="h-24 w-full" />}>
-                                    <EntryForm parcelId={folio.parcel_id} />
+                                    <EntryForm parcelId={folio.parcel_id} live={live} />
                                 </Suspense>
                             ) : (
                                 <p className="text-sm text-muted-foreground">

@@ -703,7 +703,31 @@
         "lock_needed": "Your office must hold this parcel's lock before it can register.",
         "open_folio": "Open folio",
         "no_folio": "No folio yet. The first right registered on this parcel opens it.",
-        "audit": "Audit trail"
+        "audit": "Audit trail",
+        "terms": "Terms",
+        "rent": "Rent",
+        "under_entry": "Under no.",
+        "lender": "Lender",
+        "encumbered_right": "Mortgaged right",
+        "head_right": "Head lease",
+        "choose_right": "Choose an entry",
+        "no_parent": "No live entry of the kind this needs.",
+        "starts_on": "Starts",
+        "ends_on": "Ends",
+        "expires_on": "Expires",
+        "annual_rent": "Annual rent (SSP)",
+        "reason": "Reason",
+        "rules": {
+            "customary_ownership": "A parcel holds one live ownership right.",
+            "freehold": "A parcel holds one live ownership right.",
+            "lease": "A lease needs a start and end date and runs at most 99 years.",
+            "sublease": "A sublease must lie within its head lease's term, on the same parcel; under a usufruct at most 3 years.",
+            "usufruct": "A usufruct needs a start date.",
+            "easement": "Dates are optional for an easement.",
+            "mortgage": "The holder is the lender. A mortgage charges a live ownership or lease on this parcel.",
+            "caveat": "The holder is the party lodging it. Until it is lifted or expires, no right on this folio can change.",
+            "court_order": "A court order may be registered even while a caveat stands."
+        }
     },
     "deadlines": {
         "title": "Deadlines",
