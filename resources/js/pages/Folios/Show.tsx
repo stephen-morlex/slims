@@ -2,6 +2,7 @@ import { Link } from '@inertiajs/react';
 import { lazy, Suspense } from 'react';
 
 import AppLayout from '@/components/AppLayout';
+import type { Certificate } from '@/components/certificates/certificates-panel';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,6 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { useI18n } from '@/lib/i18n';
 
 const EntryForm = lazy(() => import('@/components/folios/entry-form'));
+const CertificatesPanel = lazy(() => import('@/components/certificates/certificates-panel'));
 
 const SQUARE_METRES_PER_FEDDAN = 4200.83;
 
@@ -120,12 +122,16 @@ export default function Show({
     folio,
     entries,
     canRegister,
+    canIssue,
+    certificates,
     lockHeld,
 }: {
     folio: Folio;
     entries: Entry[];
     canRegister: boolean;
     lockHeld: boolean;
+    canIssue: boolean;
+    certificates: Certificate[];
 }) {
     const { t, locale } = useI18n();
     const live = entries.filter((entry) => entry.status === 'live');
@@ -251,6 +257,20 @@ export default function Show({
                         </CardHeader>
                         <CardContent>
                             <Entries entries={history} empty="" />
+                        </CardContent>
+                    </Card>
+                )}
+
+                {(canIssue || certificates.length > 0) && (
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>{t('certificate.title')}</CardTitle>
+                            <CardDescription>{t('certificate.hint')}</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <Suspense fallback={<Skeleton className="h-24 w-full" />}>
+                                <CertificatesPanel folioId={folio.id} certificates={certificates} canIssue={canIssue} />
+                            </Suspense>
                         </CardContent>
                     </Card>
                 )}

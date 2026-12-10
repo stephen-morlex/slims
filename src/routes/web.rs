@@ -1,20 +1,23 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
-use laravel::http::middleware::PreventRequestForgery;
+use laravel::http::middleware::{PreventRequestForgery, Throttle};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
     admin_units, audit_trails, auth_sessions, case_assignments, case_consultations, case_deadlines, case_decisions,
-    case_steps, case_types, cases, conflict_declarations, consultation_closures, consultation_objections,
-    consultation_signatories, dashboard, deadline_alerts, decision_outcomes, devices, documents, folios,
-    identity_evidence, locales, login_codes, map_tiles, maps, parcel_locks, parcel_rights, parcel_searches, parcels,
-    parties, party_members, protected_layers, role_assignments, rule_sets, sync_monitor, users, welcome, work_queues,
-    zoning_plans,
+    case_steps, case_types, cases, certificate_verifications, certificates, conflict_declarations,
+    consultation_closures, consultation_objections, consultation_signatories, dashboard, deadline_alerts,
+    decision_outcomes, devices, documents, folio_certificates, folios, identity_evidence, locales, login_codes,
+    map_tiles, maps, parcel_locks, parcel_rights, parcel_searches, parcels, parties, party_members, protected_layers,
+    role_assignments, rule_sets, sync_monitor, users, welcome, work_queues, zoning_plans,
 };
 use crate::http::middleware::track_activity;
 
 pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
     route.post("/locale", locales::store);
+    route
+        .get("/verify/{token}", certificate_verifications::show)
+        .middleware(Throttle::per_minute(60));
 
     route.middleware(RedirectIfAuthenticated).group(|route| {
         route.get("/login", auth_sessions::create);
@@ -91,6 +94,8 @@ pub fn routes(route: &mut Router) {
 
         route.get("/folios", folios::index);
         route.get("/folios/{folio}", folios::show);
+        route.post("/folios/{folio}/certificates", folio_certificates::store);
+        route.get("/certificates/{certificate}", certificates::show);
 
         route.get("/parties", parties::index);
         route.get("/parties/new", parties::create);

@@ -159,7 +159,8 @@
             "court_order": "Court order",
             "gazette": "Gazette notice",
             "photo": "Photo",
-            "other": "Other"
+            "other": "Other",
+            "certificate": "Certificate"
         },
         "entities": {
             "parcel": "Parcel",
@@ -915,5 +916,70 @@
         "close": "Close the record",
         "close_hint": "Closing needs the meeting recorded, at least one signature or thumbprint, and every objection answered. A closed record cannot be changed.",
         "closed_by": "Closed by"
+    },
+    "certificate": {
+        "title": "Certificates",
+        "hint": "Certificates printed from this folio, newest first. Each carries a QR code and number that show whether it is still current.",
+        "none": "No certificate has been printed from this folio.",
+        "number": "Certificate number",
+        "copy": "Copy",
+        "issued_at": "Issued",
+        "issued_by_office": "Issuing office",
+        "print": "Print certificate",
+        "print_now": "Print",
+        "reason": "Reason for a duplicate",
+        "reason_hint": "Needed only when the register is unchanged since the last print, for example a lost or damaged original. The earlier copy then becomes void.",
+        "open": "Open",
+        "back": "Back to folio",
+        "duplicate": "Duplicate",
+        "duplicate_of": "Duplicate, copy",
+        "kinds": {
+            "title": "Certificate of title",
+            "customary": "Certificate of customary ownership"
+        },
+        "issued_under": "Issued under the Land Act, sections 8 and 53 to 57, from the land register of the Republic of South Sudan.",
+        "republic": "Republic of South Sudan",
+        "registry": "Land Registry",
+        "folio": "Folio",
+        "parcel": "Parcel",
+        "location": "County / payam",
+        "land_class": "Land class",
+        "area": "Area",
+        "holders": "Proprietorship",
+        "encumbrances": "Encumbrances, in order of priority",
+        "no_encumbrances": "None registered",
+        "priority": "Entry",
+        "right": "Right",
+        "holder": "Holder",
+        "registered_at": "Registered",
+        "verify": "Scan the code or open this address to check that this certificate is genuine and current",
+        "record_hash": "Record SHA-256",
+        "signature": "Registrar",
+        "seal": "Seal",
+        "integrity": {
+            "intact": "The stored record matches its hash.",
+            "altered": "The stored record no longer matches its hash. Do not print it; report it to the registry."
+        },
+        "statuses": {
+            "current": "Current",
+            "replaced": "Replaced by a later copy",
+            "superseded": "Superseded: the register has changed",
+            "cancelled": "Cancelled: the folio is closed",
+            "altered": "Record altered",
+            "unknown": "Not found"
+        }
+    },
+    "verify": {
+        "title": "Certificate check",
+        "hint": "This page shows what the land register says about the certificate whose code you scanned.",
+        "unknown": "No certificate matches this code. The certificate may be forged; ask the registry.",
+        "altered": "The registry’s record of this certificate fails its integrity check. Do not rely on it; contact the registry.",
+        "current": "This certificate is genuine and current.",
+        "replaced": "This copy is void: a later copy of the certificate was printed. Ask the holder for the latest copy.",
+        "superseded": "This certificate was genuine but the register has changed since it was printed. Ask the registry for a current search.",
+        "cancelled": "This certificate is cancelled: its folio has closed, for example on subdivision.",
+        "holders": "Holders",
+        "encumbrances": "Encumbrances on the certificate",
+        "copy": "Copy"
     }
 }

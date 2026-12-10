@@ -4,6 +4,7 @@ pub mod admin_units;
 pub mod audit;
 pub mod case_types;
 pub mod cases;
+pub mod certificates;
 pub mod coi;
 pub mod consultations;
 pub mod courier;

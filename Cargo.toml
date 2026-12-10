@@ -34,6 +34,7 @@ signing.workspace = true
 sync-core.workspace = true
 laravel-rust = { version = "0.2", features = ["database-postgres", "redis", "s3", "sqs"] }
 mimalloc = "0.1"
+qrcode = { version = "0.15", default-features = false, features = ["std", "svg"] }
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true

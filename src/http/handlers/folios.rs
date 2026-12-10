@@ -1,7 +1,7 @@
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 
-use crate::actions::{access, folios, parcel_locks};
+use crate::actions::{access, certificates, folios, parcel_locks};
 use crate::config::sync::sync;
 use crate::models::User;
 
@@ -39,6 +39,7 @@ pub async fn show(user: Authenticated<User>, Params(folio_id): Params<String>) -
     let entries = folios::entries(&folio.id).await?;
     let can_register = folio.status == "open" && access::registers(&user).await?;
     let lock_held = can_register && parcel_locks::is_held_by(&folio.parcel_id, &sync().office_id).await?;
+    let certificates = certificates::for_folio(&folio.id).await?;
 
     Ok(inertia::render(
         "Folios/Show",
@@ -47,6 +48,8 @@ pub async fn show(user: Authenticated<User>, Params(folio_id): Params<String>) -
             "entries" => entries,
             "canRegister" => can_register,
             "lockHeld" => lock_held,
+            "canIssue" => can_register,
+            "certificates" => certificates,
         },
     ))
 }
