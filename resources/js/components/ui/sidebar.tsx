@@ -9,12 +9,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import type { TooltipContent } from '@/components/ui/tooltip';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 
 // The drawer only matters on small screens, so it stays out of the first-paint bundle.
 const SidebarMobileSheet = React.lazy(() => import('@/components/ui/sidebar-mobile-sheet'));
+const SidebarMenuTooltip = React.lazy(() => import('@/components/ui/sidebar-menu-tooltip'));
 
 const SIDEBAR_COOKIE_NAME = 'sidebar_state';
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7;
@@ -472,7 +473,7 @@ function SidebarMenuButton({
         render,
     );
 
-    if (!tooltip) {
+    if (!tooltip || state !== 'collapsed' || isMobile) {
         return button;
     }
 
@@ -483,10 +484,9 @@ function SidebarMenuButton({
     }
 
     return (
-        <Tooltip disabled={state !== 'collapsed' || isMobile}>
-            <TooltipTrigger render={button} />
-            <TooltipContent side="right" align="center" {...tooltip} />
-        </Tooltip>
+        <React.Suspense fallback={button}>
+            <SidebarMenuTooltip button={button} {...tooltip} />
+        </React.Suspense>
     );
 }
 
