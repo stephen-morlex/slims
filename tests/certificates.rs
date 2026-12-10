@@ -95,12 +95,7 @@ async fn mortgaged_freehold(app: &Application, registrar: &app::models::User) ->
     citizen(app, registrar, "Juba Lenders", "SS-201").await;
     let parcel_id = recorded_parcel().await?;
     register(app, registrar, &parcel_id, "freehold", "SS-200").await;
-    let freehold: String = laravel::db::query!(
-        "SELECT id::text FROM rights WHERE parcel_id = CAST({parcel_id} AS uuid) AND right_type = 'freehold'"
-    )
-    .scalar()
-    .await?
-    .expect("the freehold was registered");
+    let freehold = entry_of(&parcel_id, "freehold").await;
     let charged = [("parent_right_id", freehold.as_str())];
     register_with(app, registrar, &parcel_id, "mortgage", "SS-201", &charged).await;
 
@@ -292,6 +287,94 @@ async fn a_tampered_or_unknown_certificate_does_not_verify(app: Application) -> 
         .assert_see("Record altered")
         .assert_see(&number)
         .assert_dont_see("Ladu Wani");
+
+    Ok(())
+}
+
+/// The ID of the parcel's live entry of this type.
+async fn entry_of(parcel_id: &str, right_type: &str) -> String {
+    laravel::db::query!(
+        "SELECT id::text FROM rights
+         WHERE parcel_id = CAST({parcel_id} AS uuid) AND right_type = {right_type} AND status = 'live'"
+    )
+    .scalar::<String>()
+    .await
+    .unwrap()
+    .expect("the entry was registered")
+}
+
+#[laravel::test]
+async fn a_certificate_prints_the_terms_of_each_encumbrance(app: Application) -> laravel::Result<()> {
+    let _disk = storage::fake(documents::DISK)?;
+    let registrar = officer("REG", None).await?;
+    let folio_id = mortgaged_freehold(&app, &registrar).await?;
+    let parcel_id: String =
+        laravel::db::query!("SELECT parcel_id::text FROM folios WHERE id = CAST({folio_id} AS uuid)")
+            .scalar()
+            .await?
+            .unwrap();
+    let lease = [
+        ("starts_on", "2027-01-01"),
+        ("ends_on", "2047-01-01"),
+        ("annual_rent", "1200.5"),
+    ];
+    register_with(&app, &registrar, &parcel_id, "lease", "SS-201", &lease).await;
+    let head = entry_of(&parcel_id, "lease").await;
+    let sublease = [
+        ("starts_on", "2028-02-03"),
+        ("ends_on", "2030-02-03"),
+        ("parent_right_id", head.as_str()),
+    ];
+    register_with(&app, &registrar, &parcel_id, "sublease", "SS-200", &sublease).await;
+    let usufruct = [("starts_on", "2027-05-06")];
+    register_with(&app, &registrar, &parcel_id, "usufruct", "SS-200", &usufruct).await;
+    let caveat = [("reason", "Boundary <b>in dispute</b>"), ("ends_on", "2031-07-08")];
+    register_with(&app, &registrar, &parcel_id, "caveat", "SS-201", &caveat).await;
+
+    print(&app, &registrar, &folio_id, "").await.assert_redirect();
+    let (certificate_id, _, _) = latest_certificate(&folio_id).await;
+
+    app.get(format!("/certificates/{certificate_id}"))
+        .acting_as(&registrar)
+        .await
+        .assert_ok()
+        .assert_see_in_order(&[
+            "Juba Lenders",
+            "(Lender)",
+            "Mortgaged right",
+            "Entry 1, Freehold",
+            "2027-01-01",
+            "2047-01-01",
+            "1200.50",
+            "2028-02-03",
+            "2030-02-03",
+            "Head right",
+            "Entry 3, Lease",
+            "2027-05-06",
+            "Expires",
+            "2031-07-08",
+            "Reason",
+            "Boundary <b>in dispute</b>",
+        ])
+        .assert_dont_see_html("<b>in dispute</b>");
+
+    let switched = app.post("/locale").acting_as(&registrar).form([("locale", "ar")]).await;
+    app.get(format!("/certificates/{certificate_id}"))
+        .acting_as(&registrar)
+        .with_cookies_from(&switched)
+        .await
+        .assert_see_in_order(&["الدائن المرتهن", "الحق المرهون", "الحق الأصلي", "تاريخ الانقضاء", "السبب"]);
+
+    Ok(())
+}
+
+#[test]
+fn a_record_stored_before_terms_were_printed_still_opens() -> serde_json::Result<()> {
+    let line: app::actions::certificates::Line = serde_json::from_value(json!({
+        "priority": 2, "right_type": "mortgage", "holder": "Juba Lenders", "registered_at": "2026-12-07T10:00:00Z"
+    }))?;
+
+    assert_eq!((line.parent, line.reason), (None, None));
 
     Ok(())
 }

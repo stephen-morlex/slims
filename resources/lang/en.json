@@ -714,7 +714,7 @@
         "under_entry": "Under no.",
         "lender": "Lender",
         "encumbered_right": "Mortgaged right",
-        "head_right": "Head lease",
+        "head_right": "Head right",
         "choose_right": "Choose an entry",
         "no_parent": "No live entry of the kind this needs.",
         "starts_on": "Starts",
@@ -967,7 +967,8 @@
             "cancelled": "Cancelled: the folio is closed",
             "altered": "Record altered",
             "unknown": "Not found"
-        }
+        },
+        "no_expiry": "No expiry date"
     },
     "verify": {
         "title": "Certificate check",

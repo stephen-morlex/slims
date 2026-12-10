@@ -37,12 +37,28 @@
                     <thead><tr><th>{{ c.priority }}</th><th>{{ c.right }}</th><th>{{ c.holder }}</th><th>{{ c.registered_at }}</th></tr></thead>
                     <tbody>
                         {% for line in rows %}
-                            <tr>
+                            {% set caveat = line.right_type == "caveat" %}
+                            {% set mortgage = line.right_type == "mortgage" %}
+                            {% set terms = line.starts_on or line.ends_on or line.annual_rent or line.parent or line.reason or caveat %}
+                            <tr{% if terms %} class="has-terms"{% endif %}>
                                 <td>{{ line.priority }}</td>
                                 <td>{{ t.folio.types[line.right_type]|default(line.right_type) }}</td>
-                                <td>{{ line.holder }}</td>
+                                <td>{{ line.holder }}{% if mortgage %} <span class="small muted">({{ t.folio.lender }})</span>{% endif %}</td>
                                 <td>{{ line.registered_at[:10] }}</td>
                             </tr>
+                            {% if terms %}
+                                <tr class="terms">
+                                    <td></td>
+                                    <td colspan="3">
+                                        {% if line.starts_on %}<span><b>{{ t.folio.starts_on }}</b> <bdi>{{ line.starts_on }}</bdi></span>{% endif %}
+                                        {% if line.ends_on %}<span><b>{{ t.folio.expires_on if caveat else t.folio.ends_on }}</b> <bdi>{{ line.ends_on }}</bdi></span>
+                                        {% elif caveat %}<span>{{ c.no_expiry }}</span>{% endif %}
+                                        {% if line.annual_rent %}<span><b>{{ t.folio.annual_rent }}</b> <bdi>{{ line.annual_rent }}</bdi></span>{% endif %}
+                                        {% if line.parent %}<span><b>{{ t.folio.encumbered_right if mortgage else t.folio.head_right }}</b> {{ c.priority }} {{ line.parent.priority }}{{ "،" if lang == "ar" else "," }} {{ t.folio.types[line.parent.right_type]|default(line.parent.right_type) }}</span>{% endif %}
+                                        {% if line.reason %}<span><b>{{ t.folio.reason }}</b> <bdi>{{ line.reason }}</bdi></span>{% endif %}
+                                    </td>
+                                </tr>
+                            {% endif %}
                         {% endfor %}
                     </tbody>
                 </table>
