@@ -35,7 +35,6 @@ export function NavMain({
                         <SidebarMenuItem>
                             <SidebarMenuButton
                                 render={<Link href="/documents/new" />}
-                                tooltip={t('nav.add_evidence')}
                                 className="min-w-8 bg-primary text-primary-foreground duration-200 ease-linear hover:bg-primary/90 hover:text-primary-foreground active:bg-primary/90 active:text-primary-foreground"
                             >
                                 <IconCirclePlusFilled />
@@ -47,11 +46,7 @@ export function NavMain({
                 <SidebarMenu>
                     {items.map((item) => (
                         <SidebarMenuItem key={item.href}>
-                            <SidebarMenuButton
-                                render={<Link href={item.href} />}
-                                tooltip={t(item.key)}
-                                isActive={url.startsWith(item.href)}
-                            >
+                            <SidebarMenuButton render={<Link href={item.href} />} isActive={url.startsWith(item.href)}>
                                 <item.icon />
                                 <span>{t(item.key)}</span>
                             </SidebarMenuButton>
